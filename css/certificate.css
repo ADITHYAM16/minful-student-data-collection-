@@ -1,0 +1,119 @@
+.cert-shell {
+  max-width: 780px;
+  margin: 18px auto 48px;
+  padding: 0 16px;
+}
+
+.cert-card {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 24px 20px;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 20px;
+}
+
+.cert-head {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.cert-head h2 {
+  font-size: 1.5rem;
+  margin-bottom: 6px;
+}
+
+.cert-canvas-wrap {
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #FFFDF8;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+#cert-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cert-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+/* WhatsApp Delivery Card */
+.wa-card {
+  background: #FFFFFF;
+  border: 1.5px solid #BCE5D1;
+  border-radius: var(--radius-card);
+  padding: 24px 20px;
+  box-shadow: 0 10px 28px rgba(53, 155, 114, 0.08);
+  margin-bottom: 20px;
+}
+
+.wa-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.wa-icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--mint);
+  color: var(--success);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wa-phone-row {
+  display: flex;
+  gap: 8px;
+}
+
+.wa-cc-select {
+  width: 105px !important;
+  flex-shrink: 0;
+}
+
+.wa-consent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 0 16px;
+  font-size: 0.88rem;
+  color: var(--text-sec);
+  cursor: pointer;
+}
+
+.wa-consent-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  margin-top: 2px;
+  accent-color: var(--success);
+  flex-shrink: 0;
+}
+
+.btn-wa {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.btn-wa:hover:not(:disabled) {
+  background: #287D5B;
+  border-color: #287D5B;
+}
+
+.cert-footer-actions {
+  display: flex;
+  justify-content: center;
+}

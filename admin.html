@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MindFulAI | Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <style>
+    .admin-wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 60px; }
+    .admin-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .kpi-card { background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: var(--shadow-sm); }
+    .kpi-card.lavender { background: var(--lavender-soft); }
+    .kpi-card.mint { background: var(--mint); }
+    .kpi-card small { display: block; color: var(--text-sec); font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; }
+    .kpi-card strong { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.8rem; color: var(--text); }
+    .dist-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .panel-card { background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 20px; padding: 20px; box-shadow: var(--shadow-sm); }
+    .panel-card h3 { font-size: 1.05rem; margin-bottom: 12px; }
+    .dist-list { display: grid; gap: 8px; max-height: 220px; overflow-y: auto; }
+    .dist-row { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 6px 10px; background: var(--lavender-soft); border-radius: 10px; }
+    .table-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .table-controls input { max-width: 340px; }
+    .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 820px; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    th { background: var(--lavender-soft); font-weight: 600; color: var(--text); }
+    tr:hover td { background: #FAFAFE; }
+  </style>
+</head>
+<body>
+  <div id="admin-app"></div>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

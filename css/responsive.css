@@ -1,0 +1,83 @@
+/* Tablet and Desktop Enhancements */
+@media (min-width: 640px) {
+  .streams-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .cert-actions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .modal-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+
+  .modal-sheet {
+    border-radius: 24px;
+    padding: 28px;
+  }
+
+  .glass-card {
+    padding: 34px 30px;
+  }
+}
+
+@media (min-width: 900px) {
+  /* Split-screen Desktop Auth Layout */
+  .auth-split {
+    display: grid;
+    grid-template-columns: 54fr 46fr;
+    align-items: stretch;
+    padding: 0;
+    gap: 0;
+    min-height: 100dvh;
+  }
+
+  .auth-brand-panel {
+    position: relative;
+    max-width: none;
+    margin: 18px;
+    padding: 6vw;
+    border-radius: 28px;
+    background: var(--lavender-soft);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    text-align: left;
+    overflow: hidden;
+  }
+
+  .auth-logo {
+    height: 76px;
+    max-width: 300px;
+    margin: 0 0 24px;
+  }
+
+  .auth-tagline-1 {
+    font-size: clamp(2rem, 3.6vw, 3.1rem);
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+
+  .auth-tagline-2 {
+    font-size: 1.05rem;
+    max-width: 44ch;
+    margin-bottom: 18px;
+  }
+
+  .auth-desktop-intro {
+    display: block;
+    font-size: 0.96rem;
+    color: var(--text-sec);
+    max-width: 46ch;
+    line-height: 1.65;
+  }
+
+  .auth-card-wrap {
+    margin: auto;
+    padding: 32px 24px;
+  }
+}
