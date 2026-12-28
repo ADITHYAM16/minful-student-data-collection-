@@ -36,12 +36,11 @@ window.ProfileModule = (function () {
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
-        const { data: authData, error: authErr } = await window.sb.auth.getUser();
-        if (authErr || !authData?.user) {
+        const uid = user?.id;
+        if (!uid) {
           throw new Error("Your session is not active. Please sign in again.");
         }
 
-        const uid = authData.user.id;
         const { data, error } = await window.sb
           .from("profiles")
           .select("*")

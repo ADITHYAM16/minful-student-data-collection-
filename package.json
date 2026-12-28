@@ -4,7 +4,6 @@
   "private": true,
   "description": "MindFulAI Campus Training, Student Authentication, Quiz & Certificate Portal",
   "scripts": {
-    "start": "node server.js",
     "check": "node -e \"const fs=require('fs'),path=require('path');function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory()&&e.name!=='node_modules')walk(p);else if(e.name.endsWith('.js')){require('child_process').execFileSync(process.execPath,['--check',p])}}}walk('.');console.log('All JS syntax checks passed.')\""
   },
   "dependencies": {

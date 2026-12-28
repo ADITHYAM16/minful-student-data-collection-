@@ -24,47 +24,47 @@ window.CONFIG = {
     {
       id: "welcome",
       badge: "Welcome",
-      heading: "Learn Beyond the Classroom",
-      description: "Discover practical knowledge and develop skills for your future.",
+      heading: "Learn Beyond Classrooms",
+      description: "Practical skills for your future.",
       theme: "lavender",
       icon: "graduation-cap",
-      image: "" // Optional: "assets/slideshow/slide-1.jpg"
+      image: "assets/slideshow/slide-1.webp"
     },
     {
       id: "industry",
       badge: "Industry Skills",
-      heading: "Build Skills That Matter",
-      description: "Explore real-world knowledge and industry-relevant concepts.",
+      heading: "Skills That Matter",
+      description: "Real-world, industry-ready concepts.",
       theme: "blue",
       icon: "briefcase",
-      image: ""
+      image: "assets/slideshow/slide-2.webp"
     },
     {
       id: "challenge",
-      badge: "Knowledge Challenge",
-      heading: "Challenge Your Knowledge",
-      description: "Explore interesting questions from Engineering and Medical sciences.",
+      badge: "Challenge",
+      heading: "Test Your Knowledge",
+      description: "Engineering & Medical quizzes.",
       theme: "white",
       icon: "brain-circuit",
-      image: ""
+      image: "assets/slideshow/slide-3.webp"
     },
     {
       id: "achievement",
       badge: "Achievement",
-      heading: "Celebrate Your Learning",
-      description: "Complete your knowledge challenge and receive a personalised certificate.",
+      heading: "Earn Your Certificate",
+      description: "Personalised participation certificate.",
       theme: "ivory",
       icon: "award",
-      image: ""
+      image: "assets/slideshow/slide-4.webp"
     },
     {
       id: "future",
-      badge: "Future Opportunities",
+      badge: "Opportunities",
       heading: "Your Future Starts Now",
-      description: "Stay connected and discover upcoming learning opportunities.",
+      description: "Discover upcoming workshops.",
       theme: "mint",
       icon: "sparkles",
-      image: ""
+      image: "assets/slideshow/slide-5.webp"
     }
   ]
 };

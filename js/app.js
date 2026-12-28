@@ -52,11 +52,12 @@
                 ? `<button type="button" class="header-back-btn" id="header-back-btn" aria-label="Go back"><i data-lucide="arrow-left"></i></button>`
                 : ""
             }
+            <div class="brand-mini" id="brand-home-link" role="button" tabindex="0" aria-label="Go to home">
+              <img src="${esc(cfg.logo)}" alt="${esc(cfg.org)} logo">
+            </div>
           </div>
 
-          <div class="brand-mini" id="brand-home-link" role="button" tabindex="0" aria-label="Go to home">
-            <img src="${esc(cfg.logo)}" alt="${esc(cfg.org)} logo">
-          </div>
+          <span class="header-center-title">Student Portal</span>
 
           <div class="profile-menu-wrap">
             <button type="button" class="profile-trigger" id="profile-menu-btn" aria-expanded="false" aria-haspopup="true">
@@ -346,27 +347,41 @@
 
   async function enterAuthenticatedApp(session) {
     currentSession = session;
-    appRoot.innerHTML = `
-      <div class="home-container" style="max-width:480px;margin-top:64px;text-align:center">
-        <p>Preparing your student profile…</p>
-      </div>
-    `;
-    try {
-      currentProfile = await window.ProfileModule.fetchProfile(session.user);
-      const { data: attempts } = await window.sb
-        .from("quiz_attempts")
-        .select("*")
-        .eq("user_id", session.user.id)
-        .eq("training_session_id", window.CONFIG.sessionId || "default")
-        .order("started_at", { ascending: false })
-        .limit(1);
+    const meta = session.user?.user_metadata || {};
+    currentProfile = {
+      id: session.user.id,
+      full_name: meta.full_name || session.user.email?.split("@")[0] || "Student",
+      email: (session.user.email || "").toLowerCase(),
+      phone_number: meta.phone_number || "",
+      country_code: meta.country_code || "+91",
+      academic_year: "",
+      department: ""
+    };
 
-      const latestAttempt = attempts?.[0] || null;
+    const savedView = loadViewState();
+    // Render immediately with zero "Preparing your student profile..." screen
+    if (!savedView || savedView.view === "home") {
+      renderHome();
+    }
+
+    try {
+      const [profile, attemptsRes] = await Promise.all([
+        window.ProfileModule.fetchProfile(session.user),
+        window.sb
+          .from("quiz_attempts")
+          .select("*")
+          .eq("user_id", session.user.id)
+          .eq("training_session_id", window.CONFIG.sessionId || "default")
+          .order("started_at", { ascending: false })
+          .limit(1)
+      ]);
+
+      currentProfile = profile;
+      const latestAttempt = attemptsRes?.data?.[0] || null;
       if (latestAttempt?.status === "completed") {
         lastAttempt = latestAttempt;
       }
 
-      const savedView = loadViewState();
       if (savedView?.view === "thanks" && lastAttempt) {
         lastWaStatus = savedView.waStatus || null;
         renderThankYouView();
@@ -376,7 +391,7 @@
         renderQuizView(latestAttempt?.selected_stream || savedView.stream);
       } else if (latestAttempt?.status === "in_progress") {
         renderQuizView(latestAttempt.selected_stream);
-      } else {
+      } else if (lastAttempt?.status === "completed" || savedView?.view) {
         renderHome();
       }
     } catch (err) {

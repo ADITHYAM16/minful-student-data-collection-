@@ -106,13 +106,40 @@
 
 .slide-media {
   position: absolute;
-  right: 16px;
-  bottom: 16px;
-  width: 42%;
-  max-height: 55%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border-radius: 14px;
-  opacity: 0.9;
+  border-radius: inherit;
+  z-index: 0;
+}
+
+.slide-card:has(.slide-media)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to top, rgba(23, 23, 30, 0.78) 0%, rgba(23, 23, 30, 0.28) 55%, rgba(23, 23, 30, 0.06) 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.slide-top,
+.slide-content {
+  position: relative;
+  z-index: 2;
+}
+
+.slide-card:has(.slide-media) .slide-content h3 {
+  font-size: clamp(1.1rem, 3.6vw, 1.35rem);
+  color: #FFFFFF;
+  margin-bottom: 4px;
+}
+
+.slide-card:has(.slide-media) .slide-content p {
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.9);
+  max-width: none;
 }
 
 .slide-content h3 {
