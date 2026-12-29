@@ -198,7 +198,7 @@ window.JourneyModule = (function () {
           <div class="journey-home anim-fade-up">
             <div class="journey-welcome">
               <span class="journey-eyebrow">EXPLORE • LEARN • ACHIEVE</span>
-              <h1>Your Adventure Awaits</h1>
+              <h1>Hi, ${esc(firstName)}</h1>
               <p class="journey-subtitle">Complete the adventure to unlock certificate</p>
             </div>
 
@@ -231,7 +231,7 @@ window.JourneyModule = (function () {
         <div class="journey-home anim-fade-up">
           <div class="journey-welcome">
             <span class="journey-eyebrow">EXPLORE • LEARN • ACHIEVE</span>
-            <h1>Your Adventure Awaits</h1>
+            <h1>Hi, ${esc(firstName)}</h1>
             <p class="journey-subtitle">Complete the adventure to unlock certificate</p>
           </div>
 
