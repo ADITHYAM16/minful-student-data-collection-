@@ -80,7 +80,8 @@
 }
 
 .wa-cc-select {
-  width: 105px !important;
+  width: 114px !important;
+  padding: 10px 8px !important;
   flex-shrink: 0;
 }
 

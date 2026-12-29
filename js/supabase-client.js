@@ -5,8 +5,11 @@
     return;
   }
 
+  const isAdminPage = /\/admin(\.html)?(\?|#|$)/i.test(window.location.pathname);
+
   window.sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
     auth: {
+      storageKey: isAdminPage ? "mindfulai-admin-auth" : "mindfulai-student-auth",
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true

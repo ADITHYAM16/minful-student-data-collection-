@@ -125,6 +125,11 @@ window.ProfileModule = (function () {
             </div>
 
             <div class="field-group">
+              <label class="field-label" for="acad-college">College Name</label>
+              <input id="acad-college" type="text" maxlength="150" value="${esc(profile.college_name || "")}" placeholder="Enter your college name" required>
+            </div>
+
+            <div class="field-group">
               <label class="field-label" for="acad-dept">Department</label>
               <input id="acad-dept" type="text" list="acad-dept-list" maxlength="100" value="${esc(currentDept)}" placeholder="Enter your department name" required>
               <datalist id="acad-dept-list">
@@ -161,6 +166,7 @@ window.ProfileModule = (function () {
       namePreview.textContent = nameInput.value.trim() || "Student";
     });
 
+    const collegeInput = modalRoot.querySelector("#acad-college");
     const deptInput = modalRoot.querySelector("#acad-dept");
 
     modalRoot.querySelector("#acad-form").addEventListener("submit", async (e) => {
@@ -173,10 +179,12 @@ window.ProfileModule = (function () {
 
       const fullName = nameInput.value.trim();
       const academicYear = modalRoot.querySelector("#acad-year").value.trim();
+      const collegeName = collegeInput.value.trim();
       const department = deptInput.value.trim();
 
       if (!fullName) return showErr("Full name cannot be empty.");
       if (!academicYear) return showErr("Please select your year of study.");
+      if (!collegeName) return showErr("Please enter your college name.");
       if (!department) return showErr("Please enter your department.");
 
       const btn = modalRoot.querySelector("#acad-save-btn");
@@ -196,7 +204,7 @@ window.ProfileModule = (function () {
               full_name: fullName,
               academic_year: academicYear,
               department,
-              college_name: window.CONFIG.college
+              college_name: collegeName
             },
             { onConflict: "id" }
           )
@@ -212,7 +220,7 @@ window.ProfileModule = (function () {
               full_name: fullName,
               academic_year: academicYear,
               department,
-              college_name: window.CONFIG.college
+              college_name: collegeName
             })
           });
           savedProfile = res?.profile;

@@ -1,4 +1,5 @@
 const { requireUser, sendJson, parseBody } = require("../_lib/supabase");
+const { syncWorkflowProgress } = require("../_lib/workflow");
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
@@ -85,6 +86,11 @@ module.exports = async function handler(req, res) {
       .createSignedUrl(cert.certificate_file_path, 3600);
     signedUrl = signed?.signedUrl || null;
   }
+
+  await syncWorkflowProgress(admin, user.id, sessionId, {
+    certificate_id: cert.id,
+    certificate_issued_at: cert.issued_at || new Date().toISOString()
+  });
 
   return sendJson(res, 200, { certificate: cert, signedUrl });
 };

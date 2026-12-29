@@ -1,5 +1,6 @@
 const crypto = require("crypto");
 const { getSupabaseAdmin, sendJson, parseBody } = require("../_lib/supabase");
+const { syncWorkflowProgress } = require("../_lib/workflow");
 
 function verifySignature(req, rawBody) {
   const secret = process.env.WHATSAPP_APP_SECRET;
@@ -63,10 +64,24 @@ module.exports = async function handler(req, res) {
           patch.error_message = st.errors?.[0]?.title || st.errors?.[0]?.message || "Delivery failed";
         }
 
-        await admin
+        const { data: updatedDelivery } = await admin
           .from("whatsapp_deliveries")
           .update(patch)
-          .eq("message_id", st.id);
+          .eq("message_id", st.id)
+          .select("id, user_id, certificate_id, delivery_status, delivered_at")
+          .maybeSingle();
+
+        if (updatedDelivery) {
+          const wfPatch = {
+            whatsapp_delivery_id: updatedDelivery.id,
+            whatsapp_delivery_status: updatedDelivery.delivery_status
+          };
+          if (updatedDelivery.delivery_status === "delivered" || updatedDelivery.delivery_status === "read") {
+            wfPatch.whatsapp_delivered_at = updatedDelivery.delivered_at || new Date().toISOString();
+            wfPatch.workflow_completed_at = wfPatch.whatsapp_delivered_at;
+          }
+          await syncWorkflowProgress(admin, updatedDelivery.user_id, "default", wfPatch);
+        }
       }
     }
   }

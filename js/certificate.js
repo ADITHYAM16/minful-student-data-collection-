@@ -104,7 +104,7 @@ window.CertificateModule = (function () {
     fitText(`conducted by ${cfg.org}.`, 1550, 52, body, "#344054", 2850, W / 2, "400");
 
     fitText(cfg.programme, 1700, 56, sans, "#1B2A4A", 2850, W / 2, "600");
-    fitText(`${cfg.college}  •  ${cfg.eventDate}`, 1795, 48, body, "#475467", 2850, W / 2, "400");
+    fitText(`${profile.college_name || cfg.college}  •  ${cfg.eventDate}`, 1795, 48, body, "#475467", 2850, W / 2, "400");
 
     // Signatories (if configured)
     const signatories = cfg.signatories || [];
@@ -166,7 +166,6 @@ window.CertificateModule = (function () {
     const sessionId = window.CONFIG.sessionId || "default";
     let waStatus = null;
 
-    // Show the WhatsApp delivery page immediately with no intermediate loading redirect
     root.innerHTML = `
       <div class="cert-shell anim-fade-up">
         <canvas id="cert-canvas" width="3508" height="2480" style="display:none" aria-hidden="true"></canvas>
@@ -178,6 +177,7 @@ window.CertificateModule = (function () {
     window.lucide?.createIcons();
 
     const canvas = root.querySelector("#cert-canvas");
+    const safeName = (profile.full_name || "Student").replace(/[^\p{L}\p{M}\p{N}]+/gu, "_");
 
     // Issue certificate & upload PNG to Supabase Storage in the background
     const certReadyPromise = (async () => {
@@ -207,12 +207,12 @@ window.CertificateModule = (function () {
       getCertificate: () => certReadyPromise,
       profile,
       getCanvasBlob: () => canvasToBlob(canvas, "image/png", 0.95),
-      fileName: `Certificate_${(profile.full_name || "Student").replace(/[^\p{L}\p{M}\p{N}]+/gu, "_")}.png`,
+      fileName: `Certificate_${safeName}.png`,
       onStatusChange: (status) => {
         waStatus = status;
       }
     });
   }
 
-  return { renderCertificateScreen };
+  return { renderCertificateScreen, drawCertificate, canvasToBlob, uploadCertificateToStorage };
 })();

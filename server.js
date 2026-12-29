@@ -32,6 +32,7 @@ const MIME = {
 
 const API_ROUTES = {
   "/api/profile/me": "./api/profile/me.js",
+  "/api/workflow/progress": "./api/workflow/progress.js",
   "/api/quiz/start": "./api/quiz/start.js",
   "/api/quiz/complete": "./api/quiz/complete.js",
   "/api/certificate/issue": "./api/certificate/issue.js",

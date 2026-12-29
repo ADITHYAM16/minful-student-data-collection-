@@ -1,4 +1,5 @@
 const { requireUser, sendJson, parseBody } = require("../_lib/supabase");
+const { syncWorkflowProgress } = require("../_lib/workflow");
 
 function normalizePhone(countryCode, rawPhone) {
   const cc = String(countryCode || "+91").replace(/[^\d+]/g, "");
@@ -242,6 +243,11 @@ module.exports = async function handler(req, res) {
       .eq("id", delivery.id)
       .select("*")
       .single();
+
+    await syncWorkflowProgress(admin, user.id, cert.training_session_id || "default", {
+      whatsapp_delivery_id: delivery.id,
+      whatsapp_delivery_status: "sent"
+    });
 
     return sendJson(res, 200, {
       configured: true,

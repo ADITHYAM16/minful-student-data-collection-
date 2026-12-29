@@ -4,8 +4,11 @@
   let currentSession = null;
   let currentProfile = null;
   let cleanupCarousel = null;
+  let cleanupPipeline = null;
   let lastAttempt = null;
+  let workflowState = null;
   let lastWaStatus = null;
+  let pendingJustUnlocked = null;
 
   function saveViewState(view, extra = {}) {
     if (!currentSession?.user?.id) return;
@@ -56,8 +59,6 @@
               <img src="${esc(cfg.logo)}" alt="${esc(cfg.org)} logo">
             </div>
           </div>
-
-          <span class="header-center-title">Student Portal</span>
 
           <div class="profile-menu-wrap">
             <button type="button" class="profile-trigger" id="profile-menu-btn" aria-expanded="false" aria-haspopup="true">
@@ -122,18 +123,11 @@
 
     document.getElementById("menu-cert")?.addEventListener("click", async () => {
       dropdown.classList.remove("open");
-      const { data: cert } = await window.sb
-        .from("certificates")
-        .select("id")
-        .eq("user_id", currentSession.user.id)
-        .limit(1)
-        .maybeSingle();
-
-      if (!cert && !lastAttempt) {
-        alert("Complete either the Engineering or Medical knowledge challenge first to unlock your certificate.");
+      if (!workflowState?.steps?.quizCompleted && !lastAttempt) {
+        alert("Complete Step 1 and Step 2 (Knowledge Challenge) first to unlock your certificate.");
         return;
       }
-      renderCertificateView(lastAttempt);
+      renderCertificateView(lastAttempt || workflowState?.attempt);
     });
 
     document.getElementById("menu-signout")?.addEventListener("click", async () => {
@@ -148,6 +142,10 @@
       cleanupCarousel();
       cleanupCarousel = null;
     }
+    if (cleanupPipeline) {
+      cleanupPipeline();
+      cleanupPipeline = null;
+    }
     appRoot.innerHTML = renderHeader(onBack);
     window.lucide?.createIcons();
     bindHeaderEvents(onBack);
@@ -156,109 +154,25 @@
 
   function renderHome() {
     saveViewState("home");
-    const cfg = window.CONFIG;
     const main = mountShell();
 
-    if (lastAttempt?.status === "completed") {
-      main.innerHTML = `
-        <div class="home-container anim-fade-up">
-          <div id="carousel-mount"></div>
-
-          <section class="journey-section">
-            <h2>Knowledge Challenge Completed</h2>
-            <p>You have already completed your challenge (${esc(lastAttempt.selected_stream)} · Score: ${lastAttempt.score}/${lastAttempt.total_questions}).</p>
-            <div style="display:grid;gap:10px;max-width:340px;margin:0 auto">
-              <button type="button" id="resume-result-btn"><i data-lucide="award"></i> View Result & Certificate</button>
-              <a class="btn btn-outline" href="${esc(cfg.instagramUrl)}" target="_blank" rel="noopener noreferrer">
-                <i data-lucide="instagram"></i> Follow Us on Instagram
-              </a>
-            </div>
-          </section>
-        </div>
-      `;
-      window.lucide?.createIcons();
-      cleanupCarousel = window.CarouselModule.renderCarousel(document.getElementById("carousel-mount"));
-      document.getElementById("resume-result-btn").onclick = () => renderQuizView(lastAttempt.selected_stream);
-      return;
-    }
-
-    main.innerHTML = `
-      <div class="home-container anim-fade-up">
-        <div id="carousel-mount"></div>
-
-        <section class="journey-section">
-          <h2>Know About Us</h2>
-          <p>Stay connected with our campus training programmes, workshops and learning updates.</p>
-          <a class="btn btn-outline ig-btn" href="${esc(cfg.instagramUrl)}" target="_blank" rel="noopener noreferrer">
-            <i data-lucide="instagram"></i> Follow Us on Instagram
-          </a>
-
-          <div class="start-journey-cue">
-            <button type="button" class="journey-scroll-btn" id="reveal-streams-btn" aria-expanded="false" aria-controls="streams-section">
-              <span>Start Your Journey</span>
-              <span class="scroll-arrow-circle"><i data-lucide="chevron-down"></i></span>
-            </button>
-          </div>
-        </section>
-
-        <section class="streams-grid streams-reveal" id="streams-section" aria-label="Knowledge challenge streams">
-          <article class="stream-card">
-            <div>
-              <img class="stream-banner" src="assets/engineering.png" alt="Engineering training">
-              <h3>Engineering</h3>
-              <p>Explore technology, artificial intelligence, computing and digital innovation.</p>
-            </div>
-            <button type="button" class="btn-full" data-stream="Engineering">Start Challenge</button>
-          </article>
-
-          <article class="stream-card medical">
-            <div>
-              <img class="stream-banner" src="assets/medical.png" alt="Medical training">
-              <h3>Medical</h3>
-              <p>Explore human biology, healthcare and modern medical science.</p>
-            </div>
-            <button type="button" class="btn-full" data-stream="Medical">Start Challenge</button>
-          </article>
-        </section>
-      </div>
-    `;
+    main.innerHTML = `<div id="journey-mount"></div>`;
 
     window.lucide?.createIcons();
-    cleanupCarousel = window.CarouselModule.renderCarousel(document.getElementById("carousel-mount"));
-
-    const streamsEl = document.getElementById("streams-section");
-    const revealBtn = document.getElementById("reveal-streams-btn");
-    let touchStartY = 0;
-
-    function revealStreams(shouldScroll = false) {
-      if (!streamsEl.classList.contains("revealed")) {
-        streamsEl.classList.add("revealed");
-        revealBtn?.setAttribute("aria-expanded", "true");
+    const unlockAnim = pendingJustUnlocked;
+    pendingJustUnlocked = null;
+    cleanupPipeline = window.JourneyModule.renderJourneyHome({
+      container: document.getElementById("journey-mount"),
+      user: currentSession.user,
+      profile: currentProfile,
+      progressState: workflowState,
+      justUnlocked: unlockAnim,
+      onStartQuiz: (stream) => handleStartStream(stream),
+      onOpenCertificate: (attempt) => renderCertificateView(attempt || lastAttempt),
+      onStateUpdated: (updated) => {
+        workflowState = updated;
+        if (updated?.attempt) lastAttempt = updated.attempt;
       }
-      if (shouldScroll) {
-        streamsEl.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }
-
-    revealBtn?.addEventListener("click", () => revealStreams(true));
-
-    const onScrollOrWheel = () => {
-      if (window.scrollY > 24) revealStreams(false);
-    };
-    window.addEventListener("scroll", onScrollOrWheel, { passive: true });
-    main.addEventListener("wheel", (e) => {
-      if (e.deltaY > 0) revealStreams(false);
-    }, { passive: true });
-    main.addEventListener("touchstart", (e) => {
-      touchStartY = e.touches[0]?.clientY || 0;
-    }, { passive: true });
-    main.addEventListener("touchmove", (e) => {
-      const dy = touchStartY - (e.touches[0]?.clientY || 0);
-      if (dy > 20) revealStreams(false);
-    }, { passive: true });
-
-    main.querySelectorAll("[data-stream]").forEach((btn) => {
-      btn.addEventListener("click", () => handleStartStream(btn.dataset.stream));
     });
   }
 
@@ -284,9 +198,13 @@
       root: main,
       profile: currentProfile,
       stream,
-      onCompleted: (attempt) => {
+      onCompleted: async (attempt) => {
         lastAttempt = attempt;
-        renderCertificateView(attempt);
+        try {
+          workflowState = await window.apiFetch(`/api/workflow/progress?sessionId=${encodeURIComponent(window.CONFIG.sessionId || "default")}`, { method: "GET" });
+        } catch {}
+        pendingJustUnlocked = "certificate";
+        renderHome();
       },
       onBack: () => renderHome()
     });
@@ -295,7 +213,7 @@
   function renderCertificateView(attempt) {
     const stream = attempt?.selected_stream || lastAttempt?.selected_stream;
     saveViewState("certificate", { stream });
-    const main = mountShell(() => (stream ? renderQuizView(stream) : renderHome()));
+    const main = mountShell(() => renderHome());
     window.CertificateModule.renderCertificateScreen({
       root: main,
       user: currentSession.user,
@@ -346,7 +264,13 @@
   }
 
   async function enterAuthenticatedApp(session) {
+    if (currentSession?.user?.id === session.user.id && workflowState) {
+      return;
+    }
     currentSession = session;
+    lastAttempt = null;
+    workflowState = null;
+    lastWaStatus = null;
     const meta = session.user?.user_metadata || {};
     currentProfile = {
       id: session.user.id,
@@ -365,7 +289,7 @@
     }
 
     try {
-      const [profile, attemptsRes] = await Promise.all([
+      const [profile, attemptsRes, wfRes] = await Promise.all([
         window.ProfileModule.fetchProfile(session.user),
         window.sb
           .from("quiz_attempts")
@@ -373,25 +297,36 @@
           .eq("user_id", session.user.id)
           .eq("training_session_id", window.CONFIG.sessionId || "default")
           .order("started_at", { ascending: false })
-          .limit(1)
+          .limit(1),
+        window.apiFetch(`/api/workflow/progress?sessionId=${encodeURIComponent(window.CONFIG.sessionId || "default")}`, { method: "GET" }).catch(() => null)
       ]);
 
       currentProfile = profile;
-      const latestAttempt = attemptsRes?.data?.[0] || null;
+      if (currentProfile?.is_admin) {
+        await window.sb.auth.signOut();
+        currentSession = null;
+        currentProfile = null;
+        window.AuthModule.renderAuthScreen(appRoot, "login", enterAuthenticatedApp);
+        const alertBox = document.getElementById("auth-alert");
+        if (alertBox) {
+          alertBox.textContent = "Admin accounts cannot sign in to the Student Portal. Please use a student account.";
+          alertBox.className = "alert-msg show error";
+        }
+        return;
+      }
+      if (wfRes) workflowState = wfRes;
+      const latestAttempt = attemptsRes?.data?.[0] || wfRes?.attempt || null;
       if (latestAttempt?.status === "completed") {
         lastAttempt = latestAttempt;
       }
 
-      if (savedView?.view === "thanks" && lastAttempt) {
-        lastWaStatus = savedView.waStatus || null;
-        renderThankYouView();
-      } else if (savedView?.view === "certificate" && lastAttempt) {
+      if (savedView?.view === "certificate" && lastAttempt) {
         renderCertificateView(lastAttempt);
       } else if (savedView?.view === "quiz" && (savedView.stream || latestAttempt?.selected_stream)) {
         renderQuizView(latestAttempt?.selected_stream || savedView.stream);
       } else if (latestAttempt?.status === "in_progress") {
         renderQuizView(latestAttempt.selected_stream);
-      } else if (lastAttempt?.status === "completed" || savedView?.view) {
+      } else {
         renderHome();
       }
     } catch (err) {
@@ -431,6 +366,8 @@
         currentSession = null;
         currentProfile = null;
         lastAttempt = null;
+        workflowState = null;
+        lastWaStatus = null;
         if (cleanupCarousel) {
           cleanupCarousel();
           cleanupCarousel = null;

@@ -5,6 +5,40 @@ function csvEscape(val) {
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+function buildStreamSummary(students, attempts, certs, deliveries, streamName) {
+  const filteredAttempts = attempts.filter((a) => a.selected_stream === streamName);
+  const userIds = new Set(filteredAttempts.map((a) => a.user_id));
+  const streamStudents = students.filter((s) => s.selected_stream === streamName);
+  const completed = filteredAttempts.filter((a) => a.status === "completed");
+  const avgScore = completed.length
+    ? (completed.reduce((acc, a) => acc + (a.score || 0), 0) / completed.length).toFixed(1)
+    : "0.0";
+
+  const deptCounts = {};
+  const yearCounts = {};
+  for (const s of streamStudents) {
+    const d = s.department && s.department !== "—" ? s.department : "Not Specified";
+    const y = s.academic_year && s.academic_year !== "—" ? s.academic_year : "Not Specified";
+    deptCounts[d] = (deptCounts[d] || 0) + 1;
+    yearCounts[y] = (yearCounts[y] || 0) + 1;
+  }
+
+  return {
+    stats: {
+      totalParticipants: streamStudents.length,
+      completedQuizzes: completed.length,
+      inProgressQuizzes: filteredAttempts.filter((a) => a.status === "in_progress").length,
+      averageScore: `${avgScore} / 5`,
+      certificatesIssued: certs.filter((c) => userIds.has(c.user_id)).length,
+      whatsappDelivered: deliveries.filter((d) => userIds.has(d.user_id) && ["sent", "delivered", "read"].includes(d.delivery_status)).length
+    },
+    distributions: {
+      departments: Object.entries(deptCounts).sort((a, b) => b[1] - a[1]),
+      years: Object.entries(yearCounts).sort((a, b) => b[1] - a[1])
+    }
+  };
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== "GET") {
     return sendJson(res, 405, { error: "Method not allowed" });
@@ -14,7 +48,6 @@ module.exports = async function handler(req, res) {
   if (!ctx) return;
   const { user, admin } = ctx;
 
-  // Verify admin authorisation via profiles.is_admin or ADMIN_EMAILS env var
   const { data: callerProfile } = await admin
     .from("profiles")
     .select("is_admin, email")
@@ -82,8 +115,10 @@ module.exports = async function handler(req, res) {
       email: p.email,
       contact_number: `${p.country_code || "+91"} ${p.phone_number || ""}`.trim(),
       academic_year: p.academic_year || "—",
+      college_name: p.college_name || "—",
       department: p.department || "—",
       selected_stream: att?.selected_stream || "—",
+      attempt_state: att ? att.status : "not_started",
       quiz_status: att ? (att.status === "completed" ? `Completed (${att.score}/${att.total_questions})` : "In Progress") : "Not Started",
       certificate_status: cert ? cert.certificate_number : "Pending",
       whatsapp_status: wa ? wa.delivery_status : "Not Requested",
@@ -92,12 +127,18 @@ module.exports = async function handler(req, res) {
   });
 
   const url = new URL(req.url, "http://localhost");
+  const streamFilter = url.searchParams.get("stream");
   if (url.searchParams.get("format") === "csv") {
+    const exportRows = streamFilter
+      ? students.filter((s) => s.selected_stream.toLowerCase() === streamFilter.toLowerCase())
+      : students;
+
     const headers = [
       "Student Name",
       "Email",
       "Contact Number",
       "Academic Year",
+      "College Name",
       "Department",
       "Selected Stream",
       "Quiz Status",
@@ -106,13 +147,14 @@ module.exports = async function handler(req, res) {
       "Registration Date"
     ];
     const lines = [headers.join(",")];
-    for (const s of students) {
+    for (const s of exportRows) {
       lines.push(
         [
           s.full_name,
           s.email,
           s.contact_number,
           s.academic_year,
+          s.college_name,
           s.department,
           s.selected_stream,
           s.quiz_status,
@@ -124,9 +166,10 @@ module.exports = async function handler(req, res) {
           .join(",")
       );
     }
+    const suffix = streamFilter ? streamFilter.toLowerCase() : "all-students";
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
-    res.setHeader("Content-Disposition", `attachment; filename="mindfulai-students-${new Date().toISOString().slice(0, 10)}.csv"`);
+    res.setHeader("Content-Disposition", `attachment; filename="mindfulai-${suffix}-${new Date().toISOString().slice(0, 10)}.csv"`);
     return res.end(lines.join("\n"));
   }
 
@@ -147,6 +190,8 @@ module.exports = async function handler(req, res) {
       departments: Object.entries(deptCounts).sort((a, b) => b[1] - a[1]),
       years: Object.entries(yearCounts).sort((a, b) => b[1] - a[1])
     },
+    engineering: buildStreamSummary(students, attempts, certs, deliveries, "Engineering"),
+    medical: buildStreamSummary(students, attempts, certs, deliveries, "Medical"),
     students
   });
 };

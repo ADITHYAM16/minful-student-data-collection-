@@ -35,6 +35,192 @@
   margin: 0 auto;
 }
 
+/* Playful Educational SVG Loader */
+.quiz-loading-stage {
+  position: relative;
+  min-height: calc(100dvh - 120px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.quiz-loading-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  text-align: center;
+  padding: 38px 22px;
+}
+
+.quiz-loading-badge {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: #F0EDFC;
+  color: #7355E8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  animation: eduFloat 2.4s ease-in-out infinite;
+}
+
+.floating-edu-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.edu-shape {
+  position: absolute;
+  opacity: 0.88;
+  animation: eduFloat 3.6s ease-in-out infinite;
+}
+
+@keyframes eduFloat {
+  0%, 100% { transform: translateY(0px) rotate(-4deg); }
+  50% { transform: translateY(-14px) rotate(5deg); }
+}
+
+/* Full-screen Cinematic QUIZ GAME Intro (2.6s) */
+.quiz-intro-screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 999;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #FF9900 0%, #FF6A00 62%, #EA4B00 100%);
+  animation: introFadeIn 0.3s ease-out both;
+}
+
+.quiz-intro-screen.zoom-out {
+  animation: introZoomOut 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.quiz-intro-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  pointer-events: none;
+}
+
+.intro-sunburst {
+  position: absolute;
+  width: 220vmax;
+  height: 220vmax;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 208, 40, 0.34) 0deg 10deg,
+    rgba(255, 102, 0, 0) 10deg 20deg
+  );
+  animation: sunburstSpin 18s linear infinite, sunburstZoom 2.6s ease-out both;
+  pointer-events: none;
+}
+
+.intro-sunburst.impact {
+  animation: sunburstSpin 18s linear infinite, sunburstImpact 0.28s ease-out;
+}
+
+.intro-title-stack {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transform: rotate(-4deg);
+  padding: 0 16px;
+}
+
+.intro-title-stack.pulse {
+  animation: combinedPulse 0.7s ease-in-out both;
+}
+
+.intro-word {
+  font-family: 'Lilita One', 'Archivo Black', Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(4.2rem, 21vw, 8.2rem);
+  line-height: 0.88;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  text-transform: uppercase;
+  opacity: 0;
+  text-shadow:
+    0 3px 0 #E8470C,
+    3px 4px 0 #E8470C,
+    4px 6px 0 #14244B,
+    6px 8px 0 #14244B,
+    8px 11px 0 #14244B,
+    10px 14px 0 #14244B,
+    12px 17px 22px rgba(20, 36, 75, 0.45);
+  user-select: none;
+}
+
+.intro-word.quiz {
+  animation: jumpWordQuiz 0.6s cubic-bezier(0.22, 1.28, 0.36, 1) 0.3s forwards;
+}
+
+.intro-word.game {
+  animation: jumpWordGame 0.6s cubic-bezier(0.22, 1.28, 0.36, 1) 0.9s forwards;
+}
+
+@keyframes introFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes introZoomOut {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.22); }
+}
+
+@keyframes sunburstSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sunburstZoom {
+  from { opacity: 0.5; transform: scale(0.92) rotate(0deg); }
+  to { opacity: 1; transform: scale(1) rotate(24deg); }
+}
+
+@keyframes sunburstImpact {
+  0% { filter: brightness(1); }
+  50% { filter: brightness(1.18); }
+  100% { filter: brightness(1); }
+}
+
+@keyframes jumpWordQuiz {
+  0% { opacity: 0; transform: translateY(70px) scale(0.55) rotate(-8deg); }
+  65% { opacity: 1; transform: translateY(-10px) scale(1.08) rotate(2deg); }
+  84% { opacity: 1; transform: translateY(4px) scale(0.97) rotate(-1deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+@keyframes jumpWordGame {
+  0% { opacity: 0; transform: translateY(75px) scale(0.55) rotate(8deg); }
+  65% { opacity: 1; transform: translateY(-10px) scale(1.08) rotate(-2deg); }
+  84% { opacity: 1; transform: translateY(4px) scale(0.97) rotate(1deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+@keyframes combinedPulse {
+  0%, 100% { transform: rotate(-4deg) scale(1); }
+  50% { transform: rotate(-4deg) scale(1.05); }
+}
+
 /* Header row inside quiz: Knowledge Challenge + 3-min Timer */
 .quiz-header-bar {
   display: flex;

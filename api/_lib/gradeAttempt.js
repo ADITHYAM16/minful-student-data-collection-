@@ -1,3 +1,5 @@
+const { syncWorkflowProgress } = require("./workflow");
+
 async function finalizeAttempt(admin, attempt, { providedAnswers = null, submissionReason = "manual" } = {}) {
   const { data: assigned, error: qErr } = await admin
     .from("quiz_attempt_questions")
@@ -115,6 +117,11 @@ async function finalizeAttempt(admin, attempt, { providedAnswers = null, submiss
   if (updErr && !finalAttempt) {
     throw new Error("Failed to finalise quiz attempt.");
   }
+
+  await syncWorkflowProgress(admin, finalAttempt.user_id, finalAttempt.training_session_id || "default", {
+    quiz_attempt_id: finalAttempt.id,
+    quiz_completed_at: finalAttempt.completed_at || completedAtIso
+  });
 
   return {
     attempt: {

@@ -1,0 +1,519 @@
+/* Three-Step Certificate Achievement Pipeline */
+.pipeline-section {
+  margin-top: 26px;
+}
+
+.pipeline-header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.pipeline-header h2 {
+  font-size: clamp(1.4rem, 4.5vw, 1.75rem);
+  color: #24243A;
+  margin-bottom: 6px;
+}
+
+.pipeline-lead {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #24243A;
+  margin-bottom: 4px;
+}
+
+.pipeline-sub {
+  font-size: 0.9rem;
+  color: #777284;
+  max-width: 46ch;
+  margin: 0 auto 14px;
+}
+
+.unlock-cue-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: #24243A;
+  font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif;
+  font-weight: 800;
+  font-size: 1.45rem;
+  line-height: 1.2;
+  padding: 10px 20px;
+  min-height: 48px;
+  border-radius: 18px;
+}
+
+.unlock-cue-btn:hover:not(:disabled) {
+  background: #F0EDFC;
+  color: #7355E8;
+  box-shadow: none;
+  transform: translateY(2px);
+}
+
+.pipeline-body {
+  display: none;
+  opacity: 0;
+}
+
+.pipeline-body.revealed {
+  display: block;
+  opacity: 1;
+  animation: fadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.unlock-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.unlock-chip {
+  background: #F0EDFC;
+  border: 1px solid #E5E2EE;
+  border-radius: 16px;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.unlock-chip.blue {
+  background: #EEF4FF;
+}
+
+.unlock-chip.mint {
+  background: #E8F7EF;
+}
+
+.unlock-chip i,
+.unlock-chip svg.lucide {
+  color: #7355E8;
+  width: 20px;
+  height: 20px;
+}
+
+.unlock-chip.blue i,
+.unlock-chip.blue svg.lucide {
+  color: #2563EB;
+}
+
+.unlock-chip.mint i,
+.unlock-chip.mint svg.lucide {
+  color: #29966C;
+}
+
+.unlock-chip strong {
+  font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif;
+  font-size: 0.82rem;
+  color: #24243A;
+}
+
+.unlock-chip small {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: #777284;
+}
+
+/* Overall Progress Tracker */
+.overall-progress-card {
+  background: #FFFFFF;
+  border: 1.5px solid #EAE7F0;
+  border-radius: 20px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(115, 85, 232, 0.06);
+}
+
+.overall-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.overall-progress-top strong {
+  font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif;
+  font-size: 0.95rem;
+  color: #24243A;
+}
+
+.overall-progress-count {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #7355E8;
+  background: #F0EDFC;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.overall-progress-count.all-done {
+  color: #29966C;
+  background: #E8F7EF;
+}
+
+.overall-bar-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #EAE7F0;
+  overflow: hidden;
+}
+
+.overall-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7355E8 0%, #29966C 100%);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Vertical Connected Checklist */
+.pipeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.pipeline-row {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.step-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.step-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif;
+  font-weight: 700;
+  font-size: 0.88rem;
+  flex-shrink: 0;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.25s ease;
+}
+
+.step-circle.active {
+  background: #F0EDFC;
+  border: 2px solid #7355E8;
+  color: #7355E8;
+}
+
+.step-circle.locked {
+  background: #EAE7F0;
+  border: 2px solid #EAE7F0;
+  color: #777284;
+}
+
+.step-circle.done {
+  background: #29966C;
+  border: 2px solid #29966C;
+  color: #FFFFFF;
+  animation: checkPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes checkPop {
+  0% { transform: scale(0.75); }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.step-line {
+  width: 3px;
+  flex: 1;
+  min-height: 18px;
+  margin: 4px 0;
+  border-radius: 999px;
+  background: #EAE7F0;
+  transition: background-color 0.45s ease;
+}
+
+.step-line.done {
+  background: #29966C;
+}
+
+/* Step Cards */
+.step-card {
+  background: #FFFFFF;
+  border: 1.5px solid #EAE7F0;
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 6px 20px rgba(36, 36, 58, 0.05);
+  transition: border-color 0.28s ease, box-shadow 0.28s ease, background-color 0.28s ease, opacity 0.28s ease;
+}
+
+.step-card.active {
+  border-color: #7355E8;
+  box-shadow: 0 12px 28px rgba(115, 85, 232, 0.12);
+}
+
+.step-card.done {
+  border-color: #B7E4D0;
+  background: #FAFDFB;
+}
+
+.step-card.locked {
+  background: #F9F8FC;
+  border-color: #EAE7F0;
+  opacity: 0.85;
+}
+
+.step-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.step-card h3 {
+  font-size: 1.08rem;
+  line-height: 1.3;
+  color: #24243A;
+  margin-bottom: 6px;
+}
+
+.step-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #F0EDFC;
+  color: #7355E8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-card.done .step-icon-box {
+  background: #E8F7EF;
+  color: #29966C;
+}
+
+.step-card.locked .step-icon-box {
+  background: #EAE7F0;
+  color: #777284;
+}
+
+.step-status-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.step-status-pill.done {
+  background: #E8F7EF;
+  color: #29966C;
+}
+
+.step-status-pill.active {
+  background: #F0EDFC;
+  color: #7355E8;
+}
+
+.step-status-pill.locked {
+  background: #EAE7F0;
+  color: #777284;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.step-desc {
+  font-size: 0.9rem;
+  color: #777284;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+.step-lock-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #777284;
+  background: #EAE7F0;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+.step-ig-pending {
+  background: #F0EDFC;
+  border: 1px solid #DFD7FA;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  font-size: 0.88rem;
+  color: #24243A;
+}
+
+.step-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.step-actions button {
+  min-height: 48px;
+}
+
+/* Expanded Certificate & WhatsApp inside Step 3 */
+.step3-expand {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #EAE7F0;
+  animation: fadeUp 0.3s ease;
+}
+
+.step3-cert-preview {
+  margin-bottom: 16px;
+}
+
+.step3-cert-preview canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid #EAE7F0;
+  box-shadow: 0 4px 14px rgba(36, 36, 58, 0.06);
+}
+
+.step3-dl-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+@media (min-width: 520px) {
+  .step3-dl-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Final Celebration Card */
+.celebration-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7FCF9 100%);
+  border: 1.5px solid #B7E4D0;
+  border-radius: 22px;
+  padding: 26px 20px;
+  text-align: center;
+  margin-top: 8px;
+  box-shadow: 0 14px 34px rgba(41, 150, 108, 0.1);
+}
+
+.confetti-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confettiDrop 1.8s ease-out forwards;
+}
+
+@keyframes confettiDrop {
+  0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(180px) rotate(260deg); opacity: 0; }
+}
+
+.celebration-summary {
+  text-align: left;
+  background: #FFFFFF;
+  border: 1px solid #E8F7EF;
+  border-radius: 14px;
+  padding: 14px;
+  margin: 16px 0;
+  display: grid;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.celebration-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #24243A;
+  font-weight: 500;
+}
+
+.celebration-item i,
+.celebration-item svg.lucide {
+  color: #29966C;
+}
+
+/* Stream Selection Modal */
+.stream-modal-grid {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.stream-pick-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1.5px solid #EAE7F0;
+  background: #F0EDFC;
+  color: #24243A;
+  width: 100%;
+  min-height: 48px;
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stream-pick-card.medical {
+  background: #E8F7EF;
+}
+
+.stream-pick-card:hover {
+  transform: translateY(-2px);
+  border-color: #7355E8;
+  background: #F0EDFC;
+  color: #24243A;
+  box-shadow: 0 8px 20px rgba(115, 85, 232, 0.12);
+}
+
+.stream-pick-card.medical:hover {
+  border-color: #29966C;
+  background: #E8F7EF;
+}
+
+.stream-pick-card strong {
+  font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif;
+  font-size: 1.08rem;
+  margin-bottom: 4px;
+}
+
+.stream-pick-card span {
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: #777284;
+}

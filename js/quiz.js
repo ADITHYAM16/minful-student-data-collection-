@@ -19,6 +19,121 @@ window.QuizModule = (function () {
     return m > 0 ? `${m}m ${r}s` : `${r}s`;
   }
 
+  function renderEduLoaderHTML() {
+    return `
+      <div class="quiz-page">
+        <div class="quiz-shell quiz-loading-stage anim-fade-up">
+          <div class="floating-edu-layer" aria-hidden="true">
+            <!-- Puzzle Piece -->
+            <svg class="edu-shape" style="top:10%;left:8%;animation-delay:0s" width="38" height="38" viewBox="0 0 38 38" fill="none">
+              <path d="M12 10h6a3 3 0 1 1 6 0h4v6a3 3 0 1 1 0 6v6H10v-6a3 3 0 1 0 0-6v-6h2Z" fill="#EDE5FC" stroke="#7355E8" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <!-- Question Mark -->
+            <svg class="edu-shape" style="top:14%;right:10%;animation-delay:0.4s" width="34" height="34" viewBox="0 0 34 34" fill="none">
+              <circle cx="17" cy="17" r="14" fill="#FFF1E6" stroke="#FF6B00" stroke-width="2"/>
+              <text x="17" y="22" text-anchor="middle" font-size="16" font-weight="800" fill="#FF6B00" font-family="Plus Jakarta Sans, sans-serif">?</text>
+            </svg>
+            <!-- Lightning Bolt -->
+            <svg class="edu-shape" style="top:44%;left:6%;animation-delay:0.9s" width="34" height="34" viewBox="0 0 34 34" fill="none">
+              <path d="M19 4L8 19h8l-2 11 12-15h-8l1-11Z" fill="#FEF3C7" stroke="#D97706" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+            <!-- Target -->
+            <svg class="edu-shape" style="bottom:20%;right:8%;animation-delay:0.7s" width="36" height="36" viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="18" r="14" stroke="#29966C" stroke-width="2" fill="#E8F7EF"/>
+              <circle cx="18" cy="18" r="8" stroke="#29966C" stroke-width="2"/>
+              <circle cx="18" cy="18" r="3" fill="#29966C"/>
+            </svg>
+            <!-- Atom -->
+            <svg class="edu-shape" style="bottom:14%;left:14%;animation-delay:1.3s" width="36" height="36" viewBox="0 0 36 36" fill="none">
+              <ellipse cx="18" cy="18" rx="14" ry="6" transform="rotate(30 18 18)" stroke="#7355E8" stroke-width="1.8"/>
+              <ellipse cx="18" cy="18" rx="14" ry="6" transform="rotate(-30 18 18)" stroke="#7355E8" stroke-width="1.8"/>
+              <circle cx="18" cy="18" r="3" fill="#7355E8"/>
+            </svg>
+            <!-- Game Controller -->
+            <svg class="edu-shape" style="top:30%;right:12%;animation-delay:1.6s" width="38" height="38" viewBox="0 0 38 38" fill="none">
+              <rect x="6" y="12" width="26" height="14" rx="7" fill="#E8F1FF" stroke="#2563EB" stroke-width="2"/>
+              <path d="M13 16v6M10 19h6" stroke="#2563EB" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="24" cy="17.5" r="1.4" fill="#2563EB"/>
+              <circle cx="27" cy="20.5" r="1.4" fill="#2563EB"/>
+            </svg>
+          </div>
+          <div class="quiz-card quiz-loading-card">
+            <div class="quiz-loading-badge" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+                <path d="M15 3l3.2 6.5 7.2 1-5.2 5.1 1.2 7.2L15 19.4l-6.4 3.4 1.2-7.2L4.6 10.5l7.2-1L15 3Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <p style="font-weight:600;color:var(--text)">Preparing your knowledge challenge…</p>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function playQuizIntro() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      let settled = false;
+      const overlay = document.createElement("div");
+      overlay.className = "quiz-intro-screen";
+      overlay.setAttribute("aria-hidden", "true");
+      overlay.innerHTML = `
+        <video
+          class="quiz-intro-video"
+          src="/assets/videos/quiz-game-intro.mp4"
+          autoplay
+          muted
+          playsinline
+          preload="auto"
+        ></video>
+      `;
+      document.body.appendChild(overlay);
+
+      const video = overlay.querySelector("video");
+      let fallbackTimer = null;
+
+      const finish = (immediate = false) => {
+        if (settled) return;
+        settled = true;
+        if (fallbackTimer) clearTimeout(fallbackTimer);
+        if (immediate) {
+          overlay.remove();
+          resolve();
+          return;
+        }
+        overlay.classList.add("zoom-out");
+        setTimeout(() => {
+          overlay.remove();
+          resolve();
+        }, 380);
+      };
+
+      fallbackTimer = setTimeout(() => finish(false), 7000);
+
+      if (!video) {
+        finish(true);
+        return;
+      }
+
+      video.addEventListener("loadedmetadata", () => {
+        if (Number.isFinite(video.duration) && video.duration > 0) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = setTimeout(() => finish(false), Math.ceil(video.duration * 1000) + 600);
+        }
+      });
+
+      video.addEventListener("ended", () => finish(false), { once: true });
+      video.addEventListener("error", () => finish(true), { once: true });
+
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => finish(true));
+      }
+    });
+  }
+
   async function startQuiz({ root, profile, stream, onCompleted, onBack }) {
     let timerInterval = null;
     const stopTimer = () => {
@@ -28,15 +143,7 @@ window.QuizModule = (function () {
       }
     };
 
-    root.innerHTML = `
-      <div class="quiz-page">
-        <div class="quiz-shell anim-fade-up">
-          <div class="quiz-card" style="text-align:center;padding:40px 20px">
-            <p>Preparing your knowledge challenge…</p>
-          </div>
-        </div>
-      </div>
-    `;
+    root.innerHTML = renderEduLoaderHTML();
 
     let data;
     try {
@@ -72,10 +179,14 @@ window.QuizModule = (function () {
       return;
     }
 
-    const { attempt, questions, savedResponses, serverNow, stats } = data;
+    const { attempt, questions, savedResponses, serverNow, stats, isNewAttempt } = data;
     if (attempt.status === "completed") {
       renderResult({ root, profile, attempt, stats, onContinue: onCompleted });
       return;
+    }
+
+    if (isNewAttempt) {
+      await playQuizIntro();
     }
 
     const totalDuration = attempt.duration_seconds || 180;
@@ -86,7 +197,7 @@ window.QuizModule = (function () {
 
     function getRemainingSeconds() {
       const approxServerNow = Date.now() + serverOffsetMs;
-      return Math.max(0, (expiresAtMs - approxServerNow) / 1000);
+      return Math.min(totalDuration, Math.max(0, (expiresAtMs - approxServerNow) / 1000));
     }
 
     const answers = { ...savedResponses };
@@ -414,7 +525,7 @@ window.QuizModule = (function () {
             </div>
 
             <button type="button" class="btn-full" id="get-my-cert-btn">
-              <i data-lucide="award"></i> Get My Certificate
+              <i data-lucide="award"></i> Continue to Certificate
             </button>
           </div>
         </div>

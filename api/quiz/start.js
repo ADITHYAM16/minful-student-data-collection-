@@ -19,7 +19,7 @@ function getOptionList(q) {
   return Array.isArray(q.options) ? q.options : [];
 }
 
-async function buildAttemptPayload(admin, attempt, extraStats = null) {
+async function buildAttemptPayload(admin, attempt, extraStats = null, isNewAttempt = false) {
   const { data: assignedRows, error: aErr } = await admin
     .from("quiz_attempt_questions")
     .select("question_id, question_order, shuffled_option_mapping, selected_option")
@@ -90,6 +90,7 @@ async function buildAttemptPayload(admin, attempt, extraStats = null) {
 
   return {
     serverNow,
+    isNewAttempt,
     attempt: {
       id: attempt.id,
       selected_stream: attempt.selected_stream,
@@ -202,9 +203,21 @@ module.exports = async function handler(req, res) {
         if (payload) return sendJson(res, 200, payload);
       }
 
-      const payload = await buildAttemptPayload(admin, existingAttempt);
-      if (payload) return sendJson(res, 200, payload);
+    const payload = await buildAttemptPayload(admin, existingAttempt);
+    if (payload) return sendJson(res, 200, payload);
     }
+  }
+
+  // Enforce Step 1 prerequisite before starting a new quiz
+  const { data: wf } = await admin
+    .from("student_workflow_progress")
+    .select("instagram_visit_completed_at")
+    .eq("user_id", user.id)
+    .eq("training_session_id", sessionRow.id)
+    .maybeSingle();
+
+  if (!wf?.instagram_visit_completed_at) {
+    return sendJson(res, 400, { error: "Complete Step 1 (Connect with MindFulAI) to unlock the Knowledge Challenge." });
   }
 
   const { data: pool, error: qErr } = await admin
@@ -248,7 +261,8 @@ module.exports = async function handler(req, res) {
   });
 
   const startedAt = new Date();
-  const expiresAt = new Date(startedAt.getTime() + QUIZ_DURATION_SECONDS * 1000);
+  // Include 2.6s grace for the cinematic QUIZ GAME intro so the student gets the full 180s on Q1
+  const expiresAt = new Date(startedAt.getTime() + (QUIZ_DURATION_SECONDS * 1000) + 2600);
 
   const { data: createdAttempt, error: insErr } = await admin
     .from("quiz_attempts")
@@ -288,6 +302,6 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 500, { error: "Could not assign quiz questions. Please retry." });
   }
 
-  const payload = await buildAttemptPayload(admin, createdAttempt);
+  const payload = await buildAttemptPayload(admin, createdAttempt, null, true);
   return sendJson(res, 200, payload);
 };

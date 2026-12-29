@@ -1,6 +1,9 @@
 (function () {
   const root = document.getElementById("admin-app");
-  let allStudents = [];
+  let overviewData = null;
+  let activeSection = "dashboard"; // "dashboard" | "engineering" | "medical"
+  let activeTab = "all"; // "all" | "completed" | "pending"
+  let searchQuery = "";
   let realtimeChannel = null;
 
   function esc(val) {
@@ -57,18 +60,19 @@
   }
 
   async function loadDashboard() {
-    root.innerHTML = `<div class="admin-wrap"><p>Loading admin analytics…</p></div>`;
+    if (!overviewData) {
+      root.innerHTML = `<div class="admin-main"><p>Loading admin analytics…</p></div>`;
+    }
     try {
-      const data = await window.apiFetch("/api/admin/overview");
-      allStudents = data.students || [];
-      renderDashboard(data);
+      overviewData = await window.apiFetch("/api/admin/overview");
+      renderPanel();
       subscribeRealtime();
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
         renderLogin(err.message || "Admin authorisation required.");
       } else {
         root.innerHTML = `
-          <div class="admin-wrap">
+          <div class="admin-main">
             <div class="alert-msg show error">${esc(err.message || "Failed to load admin overview.")}</div>
             <button type="button" class="btn-outline" id="adm-retry">Retry</button>
           </div>
@@ -78,133 +82,269 @@
     }
   }
 
-  function renderDashboard({ stats, distributions }) {
-    const cfg = window.CONFIG;
-    root.innerHTML = `
-      <header class="app-header">
-        <div class="header-inner">
-          <div class="brand-mini">
-            <img src="${esc(cfg.logo)}" alt="${esc(cfg.org)}">
-            <span>${esc(cfg.org)} · Admin Panel</span>
-          </div>
-          <div style="display:flex;gap:10px">
-            <button type="button" class="btn-outline" id="adm-refresh"><i data-lucide="refresh-cw"></i> Refresh</button>
-            <button type="button" class="btn-ghost" id="adm-signout"><i data-lucide="log-out"></i> Sign Out</button>
-          </div>
-        </div>
-      </header>
+  function getSectionConfig() {
+    if (activeSection === "engineering") {
+      return {
+        title: "Engineering Data",
+        subtitle: "Engineering participants, quiz scores, departments and CSV export.",
+        exportLabel: "Export Engineering CSV",
+        exportStream: "Engineering",
+        students: (overviewData.students || []).filter((s) => s.selected_stream === "Engineering"),
+        streamData: overviewData.engineering
+      };
+    }
+    if (activeSection === "medical") {
+      return {
+        title: "Medical Data",
+        subtitle: "Medical participants, quiz scores, departments and CSV export.",
+        exportLabel: "Export Medical CSV",
+        exportStream: "Medical",
+        students: (overviewData.students || []).filter((s) => s.selected_stream === "Medical"),
+        streamData: overviewData.medical
+      };
+    }
+    return {
+      title: "Dashboard Overview",
+      subtitle: "Combined student registrations, quizzes, certificates and WhatsApp delivery.",
+      exportLabel: "Export All CSV",
+      exportStream: "",
+      students: overviewData.students || [],
+      streamData: null
+    };
+  }
 
-      <main class="admin-wrap">
-        <div class="admin-top">
-          <div>
-            <h2>Campus Training Analytics</h2>
-            <p>Live student registration, quiz completion, certificate and WhatsApp delivery tracking.</p>
-          </div>
-          <button type="button" id="adm-export-csv"><i data-lucide="download"></i> Export CSV</button>
-        </div>
-
+  function renderKpis(sec) {
+    if (sec.streamData) {
+      const st = sec.streamData.stats;
+      return `
         <section class="kpi-grid">
-          <div class="kpi-card lavender"><small>Total Registered Students</small><strong>${stats.totalStudents}</strong></div>
-          <div class="kpi-card"><small>Engineering Participants</small><strong>${stats.engineeringCount}</strong></div>
-          <div class="kpi-card mint"><small>Medical Participants</small><strong>${stats.medicalCount}</strong></div>
-          <div class="kpi-card"><small>Completed Quizzes</small><strong>${stats.completedQuizzes}</strong></div>
-          <div class="kpi-card lavender"><small>Certificates Issued</small><strong>${stats.certificatesIssued}</strong></div>
-          <div class="kpi-card"><small>WhatsApp Requests</small><strong>${stats.whatsappRequests}</strong></div>
-          <div class="kpi-card mint"><small>WhatsApp Sent / Delivered</small><strong>${stats.whatsappSuccessful}</strong></div>
-          <div class="kpi-card"><small>WhatsApp Failed</small><strong>${stats.whatsappFailed}</strong></div>
+          <div class="kpi-card ${activeSection === "medical" ? "mint" : "lavender"}"><small>${esc(sec.exportStream)} Participants</small><strong>${st.totalParticipants}</strong></div>
+          <div class="kpi-card"><small>Completed Quizzes</small><strong>${st.completedQuizzes}</strong></div>
+          <div class="kpi-card"><small>In Progress</small><strong>${st.inProgressQuizzes}</strong></div>
+          <div class="kpi-card"><small>Average Score</small><strong>${esc(st.averageScore)}</strong></div>
+          <div class="kpi-card lavender"><small>Certificates Issued</small><strong>${st.certificatesIssued}</strong></div>
+          <div class="kpi-card mint"><small>WhatsApp Sent / Delivered</small><strong>${st.whatsappDelivered}</strong></div>
         </section>
+      `;
+    }
+    const st = overviewData.stats;
+    return `
+      <section class="kpi-grid">
+        <div class="kpi-card lavender"><small>Total Registered Students</small><strong>${st.totalStudents}</strong></div>
+        <div class="kpi-card"><small>Engineering Participants</small><strong>${st.engineeringCount}</strong></div>
+        <div class="kpi-card mint"><small>Medical Participants</small><strong>${st.medicalCount}</strong></div>
+        <div class="kpi-card"><small>Completed Quizzes</small><strong>${st.completedQuizzes}</strong></div>
+        <div class="kpi-card lavender"><small>Certificates Issued</small><strong>${st.certificatesIssued}</strong></div>
+        <div class="kpi-card"><small>WhatsApp Requests</small><strong>${st.whatsappRequests}</strong></div>
+        <div class="kpi-card mint"><small>WhatsApp Sent / Delivered</small><strong>${st.whatsappSuccessful}</strong></div>
+        <div class="kpi-card"><small>WhatsApp Failed</small><strong>${st.whatsappFailed}</strong></div>
+      </section>
+    `;
+  }
 
-        <section class="dist-grid">
-          <div class="panel-card">
-            <h3>Department-wise Distribution</h3>
-            <div class="dist-list">
-              ${(distributions.departments || []).map(([k, v]) => `<div class="dist-row"><span>${esc(k)}</span><strong>${v}</strong></div>`).join("") || "<p>No records yet.</p>"}
-            </div>
-          </div>
-          <div class="panel-card">
-            <h3>Year-wise Distribution</h3>
-            <div class="dist-list">
-              ${(distributions.years || []).map(([k, v]) => `<div class="dist-row"><span>${esc(k)}</span><strong>${v}</strong></div>`).join("") || "<p>No records yet.</p>"}
-            </div>
-          </div>
-        </section>
+  function renderPanel() {
+    const cfg = window.CONFIG;
+    const sec = getSectionConfig();
+    const dist = sec.streamData ? sec.streamData.distributions : overviewData.distributions;
 
-        <section class="panel-card">
-          <div class="table-controls">
-            <h3>Registered Students</h3>
-            <input type="search" id="adm-search" placeholder="Search name, email, department, or certificate ID…">
-          </div>
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Contact</th>
-                  <th>Year</th>
-                  <th>Department</th>
-                  <th>Stream</th>
-                  <th>Quiz Status</th>
-                  <th>Certificate</th>
-                  <th>Registered</th>
-                </tr>
-              </thead>
-              <tbody id="adm-tbody"></tbody>
-            </table>
-          </div>
-        </section>
-      </main>
+    root.innerHTML = `
+      <div class="admin-layout">
+        <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+        <div class="admin-shell">
+          <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin navigation">
+            <div class="sidebar-brand">
+              <img src="${esc(cfg.logo)}" alt="${esc(cfg.org)}">
+              <span>Admin Panel</span>
+            </div>
+
+            <button type="button" class="nav-item ${activeSection === "dashboard" ? "active" : ""}" data-nav="dashboard">
+              <i data-lucide="layout-dashboard"></i> Dashboard
+            </button>
+            <button type="button" class="nav-item ${activeSection === "engineering" ? "active" : ""}" data-nav="engineering">
+              <i data-lucide="cpu"></i> Engineering Data
+            </button>
+            <button type="button" class="nav-item ${activeSection === "medical" ? "active" : ""}" data-nav="medical">
+              <i data-lucide="stethoscope"></i> Medical Data
+            </button>
+
+            <div class="sidebar-spacer"></div>
+
+            <button type="button" class="nav-item" id="adm-signout" style="color:var(--danger)">
+              <i data-lucide="log-out"></i> Sign Out
+            </button>
+          </aside>
+
+          <main class="admin-main">
+            <div class="admin-topbar">
+              <div class="topbar-left">
+                <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open navigation">
+                  <i data-lucide="menu"></i>
+                </button>
+                <div>
+                  <h2>${esc(sec.title)}</h2>
+                  <p style="font-size:0.9rem">${esc(sec.subtitle)}</p>
+                </div>
+              </div>
+
+              <div class="topbar-actions">
+                <button type="button" class="btn-outline" id="adm-refresh"><i data-lucide="refresh-cw"></i> Refresh</button>
+                <button type="button" id="adm-export-csv"><i data-lucide="download"></i> ${esc(sec.exportLabel)}</button>
+              </div>
+            </div>
+
+            ${renderKpis(sec)}
+
+            <section class="dist-grid">
+              <div class="panel-card">
+                <h3>Department-wise Distribution</h3>
+                <div class="dist-list">
+                  ${(dist.departments || []).map(([k, v]) => `<div class="dist-row"><span>${esc(k)}</span><strong>${v}</strong></div>`).join("") || "<p>No records yet.</p>"}
+                </div>
+              </div>
+              <div class="panel-card">
+                <h3>Year-wise Distribution</h3>
+                <div class="dist-list">
+                  ${(dist.years || []).map(([k, v]) => `<div class="dist-row"><span>${esc(k)}</span><strong>${v}</strong></div>`).join("") || "<p>No records yet.</p>"}
+                </div>
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <div class="tabs-bar" role="tablist">
+                <button type="button" class="tab-btn ${activeTab === "all" ? "active" : ""}" data-tab="all">All (${sec.students.length})</button>
+                <button type="button" class="tab-btn ${activeTab === "completed" ? "active" : ""}" data-tab="completed">Completed (${sec.students.filter((s) => s.attempt_state === "completed").length})</button>
+                <button type="button" class="tab-btn ${activeTab === "pending" ? "active" : ""}" data-tab="pending">In Progress / Pending (${sec.students.filter((s) => s.attempt_state !== "completed").length})</button>
+              </div>
+
+              <div class="table-controls">
+                <h3 style="margin:0">${esc(sec.title)} Records</h3>
+                <input type="search" id="adm-search" value="${esc(searchQuery)}" placeholder="Search name, email, college, department, or cert ID…">
+              </div>
+
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Contact</th>
+                      <th>Year</th>
+                      <th>College</th>
+                      <th>Department</th>
+                      <th>Stream</th>
+                      <th>Quiz Status</th>
+                      <th>Certificate</th>
+                      <th>WhatsApp</th>
+                      <th>Registered</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adm-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+          </main>
+        </div>
+      </div>
     `;
 
     window.lucide?.createIcons();
-    renderTableRows(allStudents);
+    applyTableFilter(sec.students);
+
+    const sidebar = root.querySelector("#admin-sidebar");
+    const backdrop = root.querySelector("#sidebar-backdrop");
+    const closeSidebar = () => {
+      sidebar.classList.remove("open");
+      backdrop.classList.remove("open");
+    };
+
+    root.querySelector("#mobile-menu-btn").onclick = () => {
+      sidebar.classList.toggle("open");
+      backdrop.classList.toggle("open");
+    };
+    backdrop.onclick = closeSidebar;
+
+    root.querySelectorAll("[data-nav]").forEach((btn) => {
+      btn.onclick = () => {
+        activeSection = btn.dataset.nav;
+        activeTab = "all";
+        closeSidebar();
+        renderPanel();
+      };
+    });
+
+    root.querySelectorAll("[data-tab]").forEach((btn) => {
+      btn.onclick = () => {
+        activeTab = btn.dataset.tab;
+        renderPanel();
+      };
+    });
 
     root.querySelector("#adm-search").addEventListener("input", (e) => {
-      const q = e.target.value.trim().toLowerCase();
-      const filtered = allStudents.filter((s) =>
-        [s.full_name, s.email, s.department, s.academic_year, s.selected_stream, s.certificate_status]
-          .some((f) => String(f || "").toLowerCase().includes(q))
-      );
-      renderTableRows(filtered);
+      searchQuery = e.target.value;
+      applyTableFilter(sec.students);
     });
 
     root.querySelector("#adm-refresh").onclick = loadDashboard;
     root.querySelector("#adm-signout").onclick = async () => {
       await window.sb.auth.signOut();
+      overviewData = null;
       renderLogin();
     };
-    root.querySelector("#adm-export-csv").onclick = exportCsv;
+    root.querySelector("#adm-export-csv").onclick = () => exportCsv(sec.exportStream);
+  }
+
+  function applyTableFilter(baseRows) {
+    let rows = baseRows;
+    if (activeTab === "completed") {
+      rows = rows.filter((s) => s.attempt_state === "completed");
+    } else if (activeTab === "pending") {
+      rows = rows.filter((s) => s.attempt_state !== "completed");
+    }
+
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      rows = rows.filter((s) =>
+        [s.full_name, s.email, s.college_name, s.department, s.academic_year, s.selected_stream, s.certificate_status, s.whatsapp_status]
+          .some((f) => String(f || "").toLowerCase().includes(q))
+      );
+    }
+    renderTableRows(rows);
   }
 
   function renderTableRows(rows) {
     const tbody = root.querySelector("#adm-tbody");
     if (!tbody) return;
     if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--text-sec)">No matching student records found.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:var(--text-sec)">No matching student records found.</td></tr>`;
       return;
     }
     tbody.innerHTML = rows
-      .map(
-        (s) => `
-      <tr>
-        <td><strong>${esc(s.full_name)}</strong></td>
-        <td>${esc(s.email)}</td>
-        <td>${esc(s.contact_number)}</td>
-        <td>${esc(s.academic_year)}</td>
-        <td>${esc(s.department)}</td>
-        <td>${esc(s.selected_stream)}</td>
-        <td>${esc(s.quiz_status)}</td>
-        <td>${esc(s.certificate_status)}</td>
-        <td>${new Date(s.created_at).toLocaleDateString("en-IN")}</td>
-      </tr>
-    `
-      )
+      .map((s) => {
+        const qClass = s.attempt_state === "completed" ? "done" : "muted";
+        const cClass = s.certificate_status !== "Pending" ? "done" : "muted";
+        return `
+          <tr>
+            <td><strong>${esc(s.full_name)}</strong></td>
+            <td>${esc(s.email)}</td>
+            <td>${esc(s.contact_number)}</td>
+            <td>${esc(s.academic_year)}</td>
+            <td>${esc(s.college_name)}</td>
+            <td>${esc(s.department)}</td>
+            <td>${esc(s.selected_stream)}</td>
+            <td><span class="badge-pill ${qClass}">${esc(s.quiz_status)}</span></td>
+            <td><span class="badge-pill ${cClass}">${esc(s.certificate_status)}</span></td>
+            <td>${esc(s.whatsapp_status)}</td>
+            <td>${new Date(s.created_at).toLocaleDateString("en-IN")}</td>
+          </tr>
+        `;
+      })
       .join("");
   }
 
-  async function exportCsv() {
+  async function exportCsv(streamName = "") {
     const { data: { session } } = await window.sb.auth.getSession();
-    const res = await fetch("/api/admin/overview?format=csv", {
+    const qs = streamName ? `?format=csv&stream=${encodeURIComponent(streamName)}` : "?format=csv";
+    const res = await fetch(`/api/admin/overview${qs}`, {
       headers: { Authorization: `Bearer ${session?.access_token}` }
     });
     if (!res.ok) return alert("CSV export failed.");
@@ -212,7 +352,8 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `mindfulai-students-${new Date().toISOString().slice(0, 10)}.csv`;
+    const suffix = streamName ? streamName.toLowerCase() : "all-students";
+    a.download = `mindfulai-${suffix}-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
