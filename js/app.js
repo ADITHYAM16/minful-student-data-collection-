@@ -2,6 +2,7 @@
   const appRoot = document.getElementById("app");
   const VIEW_KEY = "mindfulai_view_state";
   const WF_CACHE_PREFIX = "mindfulai_wf_cache_";
+  const WELCOME_DONE_PREFIX = "mindfulai_welcome_done_";
   let currentSession = null;
   let currentProfile = null;
   let cleanupCarousel = null;
@@ -54,6 +55,34 @@
     if (!userId) return;
     try {
       localStorage.removeItem(WF_CACHE_PREFIX + userId);
+    } catch {}
+  }
+
+  function hasWorkflowProgress(wf, attempt) {
+    const s = wf?.steps || {};
+    return Boolean(
+      s.instagramInitiated ||
+      s.instagramCompleted ||
+      s.quizCompleted ||
+      s.certificateDelivered ||
+      attempt
+    );
+  }
+
+  function hasCompletedWelcome(userId) {
+    if (hasWorkflowProgress(workflowState, lastAttempt)) return true;
+    if (!userId) return false;
+    try {
+      return localStorage.getItem(WELCOME_DONE_PREFIX + userId) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function markWelcomeCompleted(userId) {
+    if (!userId) return;
+    try {
+      localStorage.setItem(WELCOME_DONE_PREFIX + userId, "1");
     } catch {}
   }
 
@@ -124,9 +153,9 @@
       document.getElementById("header-back-btn")?.addEventListener("click", onBack);
     }
 
-    document.getElementById("brand-home-link")?.addEventListener("click", () => renderHome());
+    document.getElementById("brand-home-link")?.addEventListener("click", () => renderWelcomePage());
     document.getElementById("brand-home-link")?.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") renderHome();
+      if (e.key === "Enter" || e.key === " ") renderWelcomePage();
     });
 
     menuBtn?.addEventListener("click", (e) => {
@@ -180,9 +209,71 @@
     return document.getElementById("page-main");
   }
 
-  function renderHome() {
-    saveViewState("home");
+  function renderWelcomePage() {
+    saveViewState("welcome");
     const main = mountShell();
+    const twoDone = Boolean(
+      workflowState?.steps?.instagramCompleted && workflowState?.steps?.quizCompleted
+    );
+    const btnLabel = twoDone ? "View Achievement Status" : "Proceed to Unlock Certificate";
+
+    main.innerHTML = `
+      <div class="welcome-page anim-fade-up" id="welcome-page">
+        <div class="welcome-top">
+          <div class="welcome-carousel-wrap" id="welcome-carousel-mount"></div>
+          <div class="welcome-copy-card">
+            <h1>Unlock Your Certificate</h1>
+            <p>Explore, participate and earn your personalised MindFulAI certificate.</p>
+          </div>
+          <div class="welcome-steps-strip" aria-label="How it works">
+            <span class="welcome-step-pill pink">1. Connect</span>
+            <span class="welcome-step-pill lav">2. 3-Min Quiz</span>
+            <span class="welcome-step-pill mint">3. WhatsApp Cert</span>
+          </div>
+          <div class="welcome-cta-wrap">
+            <button type="button" class="welcome-proceed-btn" id="welcome-proceed-btn">
+              <span id="welcome-proceed-label">${btnLabel}</span>
+              <i data-lucide="arrow-right"></i>
+            </button>
+          </div>
+        </div>
+        <footer class="welcome-footer">
+          <p>Thank you! For more details visit</p>
+          <a href="https://mindfulai.co.in/" target="_blank" rel="noopener noreferrer">https://mindfulai.co.in/</a>
+        </footer>
+      </div>
+    `;
+
+    cleanupCarousel = window.CarouselModule.renderCarousel(
+      document.getElementById("welcome-carousel-mount")
+    );
+    window.lucide?.createIcons();
+
+    const pageEl = document.getElementById("welcome-page");
+    const proceedBtn = document.getElementById("welcome-proceed-btn");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    proceedBtn?.addEventListener("click", () => {
+      if (proceedBtn.disabled) return;
+      proceedBtn.disabled = true;
+      proceedBtn.classList.add("is-pressing");
+      markWelcomeCompleted(currentSession?.user?.id);
+
+      if (reducedMotion) {
+        renderHome({ fromWelcome: true });
+        return;
+      }
+
+      pageEl?.classList.add("is-leaving");
+      setTimeout(() => {
+        renderHome({ fromWelcome: true });
+      }, 360);
+    });
+  }
+
+  function renderHome({ fromWelcome = false } = {}) {
+    saveViewState("home");
+    const main = mountShell(() => renderWelcomePage());
 
     main.innerHTML = `<div id="journey-mount"></div>`;
 
@@ -203,6 +294,9 @@
         saveCachedState(currentSession?.user?.id, currentProfile, workflowState);
       }
     });
+    if (fromWelcome) {
+      document.querySelector("#journey-mount .journey-home")?.classList.add("is-entering");
+    }
   }
 
   function handleStartStream(stream) {
@@ -315,18 +409,22 @@
     const savedView = loadViewState();
     const cached = loadCachedState(session.user.id);
     let renderedFromCache = false;
+    let renderedWelcomeEarly = false;
     const prevStepsJson = cached?.wf?.steps ? JSON.stringify(cached.wf.steps) : null;
     const prevName = cached?.profile?.full_name || null;
 
     if (cached?.profile) currentProfile = cached.profile;
     if (cached?.wf) workflowState = cached.wf;
 
-    if (!savedView || savedView.view === "home") {
+    if (savedView?.view === "welcome" || !savedView) {
+      renderedWelcomeEarly = true;
+      renderWelcomePage();
+    } else if (savedView?.view === "home") {
       if (cached?.wf) {
         renderedFromCache = true;
         renderHome();
       } else {
-        const main = mountShell();
+        const main = mountShell(() => renderWelcomePage());
         main.innerHTML = `
           <div class="journey-home">
             <div class="journey-skeleton-head"></div>
@@ -371,15 +469,29 @@
         lastAttempt = latestAttempt;
       }
 
+      if (hasWorkflowProgress(workflowState, latestAttempt)) {
+        markWelcomeCompleted(session.user.id);
+      }
+
       if (savedView?.view === "certificate" && lastAttempt) {
         renderCertificateView(lastAttempt);
       } else if (savedView?.view === "quiz" && (savedView.stream || latestAttempt?.selected_stream)) {
         renderQuizView(latestAttempt?.selected_stream || savedView.stream);
       } else if (latestAttempt?.status === "in_progress") {
         renderQuizView(latestAttempt.selected_stream);
+      } else if (savedView?.view === "welcome" || !savedView) {
+        const labelEl = document.getElementById("welcome-proceed-label");
+        const twoDone = Boolean(
+          workflowState?.steps?.instagramCompleted && workflowState?.steps?.quizCompleted
+        );
+        if (labelEl) {
+          labelEl.textContent = twoDone ? "View Achievement Status" : "Proceed to Unlock Certificate";
+        } else if (!renderedWelcomeEarly) {
+          renderWelcomePage();
+        }
       } else {
         const nextStepsJson = workflowState?.steps ? JSON.stringify(workflowState.steps) : null;
-        if (!renderedFromCache || prevStepsJson !== nextStepsJson || prevName !== currentProfile?.full_name) {
+        if (!renderedFromCache || renderedWelcomeEarly || prevStepsJson !== nextStepsJson || prevName !== currentProfile?.full_name) {
           renderHome();
         }
       }
