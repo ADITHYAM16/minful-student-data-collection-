@@ -160,6 +160,17 @@ window.JourneyModule = (function () {
     });
   }
 
+  function renderJourneyFooter() {
+    return `
+      <footer class="journey-footer">
+        <p class="journey-footer-thanks">Thank you! For more details visit</p>
+        <a class="journey-footer-link" href="https://mindfulai.co.in/" target="_blank" rel="noopener noreferrer">
+          https://mindfulai.co.in/
+        </a>
+      </footer>
+    `;
+  }
+
   function renderJourneyHome({
     container,
     user,
@@ -215,6 +226,8 @@ window.JourneyModule = (function () {
                 </button>
               </div>
             </div>
+
+            ${renderJourneyFooter()}
           </div>
         `;
 
@@ -303,6 +316,8 @@ window.JourneyModule = (function () {
                 : ""
             }
           </div>
+
+          ${renderJourneyFooter()}
         </div>
       `;
 

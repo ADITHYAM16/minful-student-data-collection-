@@ -1,6 +1,7 @@
 (function () {
   const appRoot = document.getElementById("app");
   const VIEW_KEY = "mindfulai_view_state";
+  const WF_CACHE_PREFIX = "mindfulai_wf_cache_";
   let currentSession = null;
   let currentProfile = null;
   let cleanupCarousel = null;
@@ -32,6 +33,30 @@
     }
   }
 
+  function loadCachedState(userId) {
+    if (!userId) return null;
+    try {
+      const raw = localStorage.getItem(WF_CACHE_PREFIX + userId);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveCachedState(userId, profile, wf) {
+    if (!userId) return;
+    try {
+      localStorage.setItem(WF_CACHE_PREFIX + userId, JSON.stringify({ profile, wf }));
+    } catch {}
+  }
+
+  function clearCachedState(userId) {
+    if (!userId) return;
+    try {
+      localStorage.removeItem(WF_CACHE_PREFIX + userId);
+    } catch {}
+  }
+
   function esc(val) {
     return String(val ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   }
@@ -59,6 +84,8 @@
               <img src="${esc(cfg.logo)}" alt="${esc(cfg.org)} logo">
             </div>
           </div>
+
+          <div class="header-center-title">Student Portal</div>
 
           <div class="profile-menu-wrap">
             <button type="button" class="profile-trigger" id="profile-menu-btn" aria-expanded="false" aria-haspopup="true">
@@ -117,6 +144,7 @@
       dropdown.classList.remove("open");
       window.ProfileModule.openProfileModal(currentProfile, (updated) => {
         currentProfile = updated;
+        saveCachedState(currentSession?.user?.id, currentProfile, workflowState);
         renderHome();
       });
     });
@@ -172,6 +200,7 @@
       onStateUpdated: (updated) => {
         workflowState = updated;
         if (updated?.attempt) lastAttempt = updated.attempt;
+        saveCachedState(currentSession?.user?.id, currentProfile, workflowState);
       }
     });
   }
@@ -203,6 +232,7 @@
         try {
           workflowState = await window.apiFetch(`/api/workflow/progress?sessionId=${encodeURIComponent(window.CONFIG.sessionId || "default")}`, { method: "GET" });
         } catch {}
+        saveCachedState(currentSession?.user?.id, currentProfile, workflowState);
         pendingJustUnlocked = "certificate";
         renderHome();
       },
@@ -283,9 +313,27 @@
     };
 
     const savedView = loadViewState();
-    // Render immediately with zero "Preparing your student profile..." screen
+    const cached = loadCachedState(session.user.id);
+    let renderedFromCache = false;
+    const prevStepsJson = cached?.wf?.steps ? JSON.stringify(cached.wf.steps) : null;
+    const prevName = cached?.profile?.full_name || null;
+
+    if (cached?.profile) currentProfile = cached.profile;
+    if (cached?.wf) workflowState = cached.wf;
+
     if (!savedView || savedView.view === "home") {
-      renderHome();
+      if (cached?.wf) {
+        renderedFromCache = true;
+        renderHome();
+      } else {
+        const main = mountShell();
+        main.innerHTML = `
+          <div class="journey-home">
+            <div class="journey-skeleton-head"></div>
+            <div class="journey-skeleton-card"></div>
+          </div>
+        `;
+      }
     }
 
     try {
@@ -303,6 +351,7 @@
 
       currentProfile = profile;
       if (currentProfile?.is_admin) {
+        clearCachedState(session.user.id);
         await window.sb.auth.signOut();
         currentSession = null;
         currentProfile = null;
@@ -315,6 +364,8 @@
         return;
       }
       if (wfRes) workflowState = wfRes;
+      saveCachedState(session.user.id, currentProfile, workflowState);
+
       const latestAttempt = attemptsRes?.data?.[0] || wfRes?.attempt || null;
       if (latestAttempt?.status === "completed") {
         lastAttempt = latestAttempt;
@@ -327,7 +378,10 @@
       } else if (latestAttempt?.status === "in_progress") {
         renderQuizView(latestAttempt.selected_stream);
       } else {
-        renderHome();
+        const nextStepsJson = workflowState?.steps ? JSON.stringify(workflowState.steps) : null;
+        if (!renderedFromCache || prevStepsJson !== nextStepsJson || prevName !== currentProfile?.full_name) {
+          renderHome();
+        }
       }
     } catch (err) {
       console.error("Failed to load profile:", err);
@@ -363,6 +417,7 @@
 
     window.sb.auth.onAuthStateChange((event, sessionState) => {
       if (event === "SIGNED_OUT" || !sessionState) {
+        clearCachedState(currentSession?.user?.id);
         currentSession = null;
         currentProfile = null;
         lastAttempt = null;
