@@ -1,6 +1,6 @@
 window.CONFIG = {
   org: "MindFulAI",
-  logo: "assets/logo.png",
+  logo: "assets/logo.jpg",
   instagramUrl: "https://www.instagram.com/mindfulai_technologies",
   instagramUser: "@mindfulai_technologies",
   college: "Partner Engineering & Medical Campus",
