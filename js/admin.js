@@ -69,6 +69,7 @@
       subscribeRealtime();
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
+        await window.sb.auth.signOut().catch(() => {});
         renderLogin(err.message || "Admin authorisation required.");
       } else {
         root.innerHTML = `

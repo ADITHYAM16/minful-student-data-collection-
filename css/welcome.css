@@ -87,49 +87,58 @@
 }
 
 .welcome-footer {
-  margin-top: 6px;
-  padding: 12px 8px 2px;
-  border-top: 1px solid #EDE5FC;
+  margin-top: 8px;
+  padding: 6px 8px 2px;
   text-align: center;
-}
-
-.welcome-footer p {
-  font-size: 0.82rem;
-  color: #656474;
-  margin-bottom: 8px;
-}
-
-.footer-visit-btn {
-  display: inline-flex;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 8px 18px;
-  border-radius: 999px;
-  border: 1.5px solid #D9CEFA;
-  background: #F0EDFC;
-  color: #6244D4;
+  gap: 3px;
+}
+
+.welcome-footer-stat,
+.welcome-footer-line {
+  margin: 0;
+  opacity: 0;
+  transform: translateY(6px);
+  animation: welcomeFooterFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--fi, 0) * 90ms + 140ms);
+}
+
+.welcome-footer-stat {
   font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif;
-  font-size: 0.84rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+  font-size: clamp(0.88rem, 3.2vw, 0.96rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: rgba(115, 85, 232, 0.88);
+  letter-spacing: -0.01em;
 }
 
-.footer-visit-btn svg {
-  width: 15px;
-  height: 15px;
+.welcome-footer-line {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(0.75rem, 2.7vw, 0.81rem);
+  font-weight: 400;
+  line-height: 1.4;
+  color: rgba(101, 100, 116, 0.82);
 }
 
-.footer-visit-btn:hover {
-  background: #E8E2FF;
-  border-color: #7355E8;
-  text-decoration: none;
+.welcome-footer-line.is-award {
+  font-weight: 500;
+  color: rgba(115, 85, 232, 0.76);
 }
 
-.footer-visit-btn:active {
-  transform: scale(0.97);
+@keyframes welcomeFooterFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .welcome-proceed-btn {
@@ -220,7 +229,11 @@
 @media (prefers-reduced-motion: reduce) {
   .welcome-proceed-btn::after,
   .welcome-page.is-leaving,
-  .journey-home.is-entering {
+  .journey-home.is-entering,
+  .welcome-footer-stat,
+  .welcome-footer-line {
+    opacity: 1;
+    transform: none;
     animation: none !important;
   }
 }

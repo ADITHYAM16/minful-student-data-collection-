@@ -237,12 +237,11 @@
             </button>
           </div>
         </div>
-        <footer class="welcome-footer">
-          <p>Thank you! For more details</p>
-          <a class="footer-visit-btn" href="https://mindfulai.co.in/" target="_blank" rel="noopener noreferrer">
-            <span>Visit mindfulai.co.in</span>
-            <i data-lucide="external-link"></i>
-          </a>
+        <footer class="welcome-footer" aria-label="MindFulAI impact highlights">
+          <p class="welcome-footer-stat" style="--fi:0">2,10,000+ Students Empowered</p>
+          <p class="welcome-footer-line" style="--fi:1">Across All-Mode Learning Programmes</p>
+          <p class="welcome-footer-line" style="--fi:2">1-Day Workshops to 6-Month Courses</p>
+          <p class="welcome-footer-line is-award" style="--fi:3">Awarded &ldquo;Global AI Pioneer 2026&rdquo;</p>
         </footer>
       </div>
     `;
