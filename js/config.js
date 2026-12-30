@@ -28,7 +28,7 @@ window.CONFIG = {
       description: "MindFulEdu awarded for excellence in purposeful AI education.",
       theme: "white",
       fullCard: true,
-      image: "assets/slideshow/card-3-clean.png",
+      image: "https://jckemcbubdzpqgjhtwma.supabase.co/storage/v1/object/public/slideshow-assets/card-3-clean.jpg",
       pillShine: { left: 3.4, top: 7.4, width: 31.8, height: 12.2, tone: "gold" },
       staggerText: {
         heading: "Global AI Pioneer 2026",
@@ -42,7 +42,7 @@ window.CONFIG = {
       description: "Across all-mode learning programmes nationwide.",
       theme: "lavender",
       fullCard: true,
-      image: "assets/slideshow/card-1-v2.png",
+      image: "https://jckemcbubdzpqgjhtwma.supabase.co/storage/v1/object/public/slideshow-assets/card-1-v2.jpg",
       pillShine: { left: 2.6, top: 6.1, width: 29.0, height: 10.2, tone: "light" }
     },
     {
@@ -52,7 +52,7 @@ window.CONFIG = {
       description: "Empowering young minds in AI, from 6th grade to college.",
       theme: "blue",
       fullCard: true,
-      image: "assets/slideshow/card-2.png",
+      image: "https://jckemcbubdzpqgjhtwma.supabase.co/storage/v1/object/public/slideshow-assets/card-2.jpg",
       pillShine: { left: 5.0, top: 8.6, width: 34.4, height: 10.4, tone: "light" }
     },
     {
@@ -62,7 +62,7 @@ window.CONFIG = {
       description: "Whether you're in school, arts, commerce, or tech—no coding background needed.",
       theme: "mint",
       fullCard: true,
-      image: "assets/slideshow/card-4.png",
+      image: "https://jckemcbubdzpqgjhtwma.supabase.co/storage/v1/object/public/slideshow-assets/card-4.jpg",
       pillShine: { left: 5.4, top: 8.8, width: 32.8, height: 10.2, tone: "light" }
     }
   ]

@@ -31,7 +31,7 @@ window.CarouselModule = (function () {
           s.fullCard && s.image
             ? `
             <article class="slide-card is-full-card" data-index="${idx}" data-pos="hidden">
-              <img class="slide-full-image" src="${esc(s.image)}" alt="${esc(s.heading)}${s.description ? ` — ${esc(s.description)}` : ""}" draggable="false">
+              <img class="slide-full-image" src="${esc(s.image)}" alt="${esc(s.heading)}${s.description ? ` — ${esc(s.description)}` : ""}" draggable="false" decoding="async" fetchpriority="${idx === 0 ? "high" : "low"}">
               ${s.pillShine
               ? `<span class="slide-pill-shine tone-${esc(s.pillShine.tone || "light")}" style="left:${Number(s.pillShine.left)}%;top:${Number(s.pillShine.top)}%;width:${Number(s.pillShine.width)}%;height:${Number(s.pillShine.height)}%;" aria-hidden="true"></span>`
               : ""
