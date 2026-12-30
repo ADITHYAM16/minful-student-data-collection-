@@ -11,6 +11,7 @@
   let workflowState = null;
   let lastWaStatus = null;
   let pendingJustUnlocked = null;
+  let welcomeImpactAnimated = false;
 
   function saveViewState(view, extra = {}) {
     if (!currentSession?.user?.id) return;
@@ -237,11 +238,42 @@
             </button>
           </div>
         </div>
-        <footer class="welcome-footer" aria-label="MindFulAI impact highlights">
-          <p class="welcome-footer-stat" style="--fi:0">2,10,000+ Students Empowered</p>
-          <p class="welcome-footer-line" style="--fi:1">Across All-Mode Learning Programmes</p>
-          <p class="welcome-footer-line" style="--fi:2">1-Day Workshops to 6-Month Courses</p>
-          <p class="welcome-footer-line is-award" style="--fi:3">Awarded &ldquo;Global AI Pioneer 2026&rdquo;</p>
+        <footer class="welcome-footer" id="welcome-footer" aria-label="Our Learning Impact">
+          <div class="impact-heading-row">
+            <span class="impact-line" aria-hidden="true"></span>
+            <span class="impact-heading-text">OUR LEARNING IMPACT</span>
+            <span class="impact-line" aria-hidden="true"></span>
+          </div>
+
+          <div class="impact-counter-block">
+            <div class="impact-number" id="impact-counter">${welcomeImpactAnimated ? "2,10,000+" : "0+"}</div>
+            <div class="impact-label">STUDENTS EMPOWERED</div>
+          </div>
+
+          <div class="impact-columns">
+            <div class="impact-col">
+              <i data-lucide="graduation-cap" class="impact-icon" aria-hidden="true"></i>
+              <strong>All-Mode Learning</strong>
+              <span>Learning programmes</span>
+            </div>
+            <div class="impact-col">
+              <i data-lucide="calendar" class="impact-icon" aria-hidden="true"></i>
+              <strong>1 Day – 6 Months</strong>
+              <span>Workshops &amp; courses</span>
+            </div>
+          </div>
+
+          <div class="impact-divider" aria-hidden="true"></div>
+
+          <div class="impact-award-row">
+            <span class="impact-award-icon-wrap" aria-hidden="true">
+              <i data-lucide="award" class="impact-award-icon"></i>
+            </span>
+            <div class="impact-award-text">
+              <small>RECOGNISED AS</small>
+              <strong>Global AI Pioneer 2026</strong>
+            </div>
+          </div>
         </footer>
       </div>
     `;
@@ -254,6 +286,54 @@
     const pageEl = document.getElementById("welcome-page");
     const proceedBtn = document.getElementById("welcome-proceed-btn");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const footerEl = document.getElementById("welcome-footer");
+    const counterEl = document.getElementById("impact-counter");
+
+    function formatIndianCount(n) {
+      return `${Math.round(n).toLocaleString("en-IN")}+`;
+    }
+
+    function activateImpactFooter() {
+      if (!footerEl) return;
+      footerEl.classList.add("is-visible");
+      if (welcomeImpactAnimated || reducedMotion) {
+        welcomeImpactAnimated = true;
+        if (counterEl) counterEl.textContent = "2,10,000+";
+        return;
+      }
+      welcomeImpactAnimated = true;
+      const target = 210000;
+      const duration = 1450;
+      const start = performance.now();
+      function tick(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        if (counterEl) counterEl.textContent = formatIndianCount(target * eased);
+        if (t < 1) {
+          requestAnimationFrame(tick);
+        } else if (counterEl) {
+          counterEl.textContent = "2,10,000+";
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    if (footerEl) {
+      if (reducedMotion || welcomeImpactAnimated || !("IntersectionObserver" in window)) {
+        activateImpactFooter();
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              observer.disconnect();
+              activateImpactFooter();
+            }
+          },
+          { threshold: 0.18 }
+        );
+        observer.observe(footerEl);
+      }
+    }
 
     proceedBtn?.addEventListener("click", () => {
       if (proceedBtn.disabled) return;
