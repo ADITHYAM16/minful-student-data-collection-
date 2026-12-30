@@ -54,13 +54,15 @@ module.exports = async function handler(req, res) {
     .eq("id", user.id)
     .maybeSingle();
 
-  const adminEmails = (process.env.ADMIN_EMAILS || "")
+  const adminEmails = (process.env.ADMIN_EMAILS || "admin@mindfulai.in,admin@minfulai.in")
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
 
   const isAllowed = Boolean(
     callerProfile?.is_admin ||
+    user.app_metadata?.role === "admin" ||
+    user.user_metadata?.is_admin ||
     (user.email && adminEmails.includes(user.email.toLowerCase()))
   );
 
@@ -79,10 +81,13 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 500, { error: "Failed to load student records." });
   }
 
-  const profiles = profilesRes.data || [];
-  const attempts = attemptsRes.data || [];
-  const certs = certsRes.data || [];
-  const deliveries = waRes.data || [];
+  const profiles = (profilesRes.data || []).filter(
+    (p) => !p.is_admin && !(p.email && adminEmails.includes(p.email.toLowerCase()))
+  );
+  const studentIds = new Set(profiles.map((p) => p.id));
+  const attempts = (attemptsRes.data || []).filter((a) => studentIds.has(a.user_id));
+  const certs = (certsRes.data || []).filter((c) => studentIds.has(c.user_id));
+  const deliveries = (waRes.data || []).filter((w) => studentIds.has(w.user_id));
 
   const attemptByUser = new Map();
   for (const a of attempts) {

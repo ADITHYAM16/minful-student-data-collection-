@@ -391,6 +391,26 @@
     if (currentSession?.user?.id === session.user.id && workflowState) {
       return;
     }
+    const emailLower = (session.user?.email || "").toLowerCase();
+    const isAdminSession = Boolean(
+      session.user?.app_metadata?.role === "admin" ||
+      session.user?.user_metadata?.is_admin ||
+      emailLower === "admin@mindfulai.in" ||
+      emailLower === "admin@minfulai.in"
+    );
+    if (isAdminSession) {
+      clearCachedState(session.user?.id);
+      await window.sb.auth.signOut();
+      currentSession = null;
+      currentProfile = null;
+      window.AuthModule.renderAuthScreen(appRoot, "login", enterAuthenticatedApp);
+      const alertBox = document.getElementById("auth-alert");
+      if (alertBox) {
+        alertBox.textContent = "Admin accounts cannot sign in to the Student Portal. Please use a student account.";
+        alertBox.className = "alert-msg show error";
+      }
+      return;
+    }
     currentSession = session;
     lastAttempt = null;
     workflowState = null;

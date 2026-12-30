@@ -324,17 +324,17 @@
         const cClass = s.certificate_status !== "Pending" ? "done" : "muted";
         return `
           <tr>
-            <td><strong>${esc(s.full_name)}</strong></td>
-            <td>${esc(s.email)}</td>
-            <td>${esc(s.contact_number)}</td>
-            <td>${esc(s.academic_year)}</td>
-            <td>${esc(s.college_name)}</td>
-            <td>${esc(s.department)}</td>
-            <td>${esc(s.selected_stream)}</td>
-            <td><span class="badge-pill ${qClass}">${esc(s.quiz_status)}</span></td>
-            <td><span class="badge-pill ${cClass}">${esc(s.certificate_status)}</span></td>
-            <td>${esc(s.whatsapp_status)}</td>
-            <td>${new Date(s.created_at).toLocaleDateString("en-IN")}</td>
+            <td data-label="Name"><strong>${esc(s.full_name)}</strong></td>
+            <td data-label="Email">${esc(s.email)}</td>
+            <td data-label="Contact" class="cell-nowrap">${esc(s.contact_number)}</td>
+            <td data-label="Year" class="cell-nowrap">${esc(s.academic_year)}</td>
+            <td data-label="College">${esc(s.college_name)}</td>
+            <td data-label="Department">${esc(s.department)}</td>
+            <td data-label="Stream" class="cell-nowrap">${esc(s.selected_stream)}</td>
+            <td data-label="Quiz Status" class="cell-nowrap"><span class="badge-pill ${qClass}">${esc(s.quiz_status)}</span></td>
+            <td data-label="Certificate" class="cell-nowrap"><span class="badge-pill ${cClass}">${esc(s.certificate_status)}</span></td>
+            <td data-label="WhatsApp" class="cell-nowrap">${esc(s.whatsapp_status)}</td>
+            <td data-label="Registered" class="cell-nowrap">${new Date(s.created_at).toLocaleDateString("en-IN")}</td>
           </tr>
         `;
       })

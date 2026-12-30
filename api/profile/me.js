@@ -5,6 +5,21 @@ module.exports = async function handler(req, res) {
   if (!ctx) return;
   const { user, admin } = ctx;
 
+  const adminEmails = (process.env.ADMIN_EMAILS || "admin@mindfulai.in,admin@minfulai.in")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  const userEmail = (user.email || "").toLowerCase();
+  const isAdminAccount = Boolean(
+    user.app_metadata?.role === "admin" ||
+    user.user_metadata?.is_admin ||
+    (userEmail && adminEmails.includes(userEmail))
+  );
+
+  if (isAdminAccount) {
+    return sendJson(res, 403, { error: "Admin accounts cannot be registered as student members." });
+  }
+
   if (req.method === "GET") {
     const { data: existing, error } = await admin
       .from("profiles")

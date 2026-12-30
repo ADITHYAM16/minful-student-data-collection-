@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="/assets/logo.png">
   <title>MindFulAI | Admin Panel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,13 +53,18 @@
     .tab-btn.active { background: var(--purple); border-color: var(--purple); color: #FFFFFF; }
     .tab-btn:hover:not(.active):not(:disabled) { background: var(--lavender-soft); color: var(--purple); box-shadow: none; transform: none; }
     .table-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .table-controls input { max-width: 340px; }
-    .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 920px; }
-    th, td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--border); }
+    .table-controls input { width: 100%; max-width: 390px; }
+    .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 1120px; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     th { background: var(--lavender-soft); font-weight: 600; color: var(--text); white-space: nowrap; }
+    td.cell-nowrap { white-space: nowrap; }
     tr:hover td { background: #FAFAFE; }
-    .badge-pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; background: var(--lavender-soft); color: var(--purple-hover); }
+    .badge-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      line-height: 1.2; white-space: nowrap; background: var(--lavender-soft); color: var(--purple-hover);
+    }
     .badge-pill.done { background: var(--mint); color: #206A4D; }
     .badge-pill.muted { background: #F2F4F7; color: var(--text-sec); }
     @media (max-width: 900px) {
@@ -71,6 +77,31 @@
       .admin-sidebar.open { left: 0; }
       .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(23,23,30,0.4); z-index: 85; }
       .sidebar-backdrop.open { display: block; }
+    }
+    @media (max-width: 768px) {
+      .panel-card { padding: 14px; border-radius: 16px; }
+      .table-controls input { max-width: 100%; }
+      .table-scroll { border: none; border-radius: 0; overflow: visible; }
+      table, tbody, tr, td { display: block; width: 100%; min-width: 0; }
+      thead { display: none; }
+      tbody tr {
+        background: #FFFFFF; border: 1.5px solid var(--border); border-radius: 16px;
+        padding: 10px 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+      }
+      tbody tr:hover td { background: transparent; }
+      tbody td {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 8px 0; border-bottom: 1px dashed #ECE9F5; text-align: right;
+        word-break: break-word; white-space: normal;
+      }
+      tbody td:last-child { border-bottom: none; }
+      tbody td::before {
+        content: attr(data-label);
+        font-weight: 600; font-size: 0.78rem; color: var(--text-sec);
+        text-align: left; flex-shrink: 0;
+      }
+      tbody td[colspan] { justify-content: center; text-align: center; padding: 18px 8px; }
+      tbody td[colspan]::before { content: none; }
     }
   </style>
 </head>
