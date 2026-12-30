@@ -3,9 +3,19 @@ window.CarouselModule = (function () {
     return String(val ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   }
 
+  function renderStaggerWords(text, startIndex, className) {
+    const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+    return words
+      .map(
+        (word, i) =>
+          `<span class="stagger-word ${className}" style="--i:${startIndex + i}">${esc(word)}</span>`
+      )
+      .join(" ");
+  }
+
   function renderCarousel(container) {
     const slides = window.CONFIG?.slideshow || [];
-    if (!slides.length || !container) return () => {};
+    if (!slides.length || !container) return () => { };
 
     let activeIndex = 0;
     let timerId = null;
@@ -17,8 +27,25 @@ window.CarouselModule = (function () {
       <div class="carousel-section">
         <div class="stacked-carousel" id="stacked-carousel" aria-roledescription="carousel" aria-label="Campus training highlights">
           ${slides
-            .map(
-              (s, idx) => `
+        .map((s, idx) =>
+          s.fullCard && s.image
+            ? `
+            <article class="slide-card is-full-card" data-index="${idx}" data-pos="hidden">
+              <img class="slide-full-image" src="${esc(s.image)}" alt="${esc(s.heading)}${s.description ? ` — ${esc(s.description)}` : ""}" draggable="false">
+              ${s.pillShine
+              ? `<span class="slide-pill-shine tone-${esc(s.pillShine.tone || "light")}" style="left:${Number(s.pillShine.left)}%;top:${Number(s.pillShine.top)}%;width:${Number(s.pillShine.width)}%;height:${Number(s.pillShine.height)}%;" aria-hidden="true"></span>`
+              : ""
+            }
+              ${s.staggerText
+              ? `<div class="slide-stagger-overlay" aria-hidden="true">
+                      <div class="slide-stagger-heading">${renderStaggerWords(s.staggerText.heading, 0, "is-heading")}</div>
+                      <div class="slide-stagger-sub">${renderStaggerWords(s.staggerText.subheading, String(s.staggerText.heading || "").trim().split(/\s+/).filter(Boolean).length, "is-sub")}</div>
+                    </div>`
+              : ""
+            }
+            </article>
+          `
+            : `
             <article class="slide-card theme-${esc(s.theme || "lavender")}" data-index="${idx}" data-pos="hidden">
               <div class="slide-top">
                 <span class="slide-badge">${esc(s.badge)}</span>
@@ -31,17 +58,17 @@ window.CarouselModule = (function () {
               </div>
             </article>
           `
-            )
-            .join("")}
+        )
+        .join("")}
         </div>
         <div class="carousel-dots" role="tablist" aria-label="Slide pagination">
           ${slides
-            .map(
-              (_, idx) => `
+        .map(
+          (_, idx) => `
             <button type="button" class="carousel-dot ${idx === 0 ? "active" : ""}" data-dot="${idx}" aria-label="Go to slide ${idx + 1}"></button>
           `
-            )
-            .join("")}
+        )
+        .join("")}
         </div>
       </div>
     `;

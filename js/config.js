@@ -19,52 +19,51 @@ window.CONFIG = {
   // Set true when WhatsApp Business Cloud API credentials are configured on Vercel
   whatsappEnabled: true,
 
-  // Configurable 5-card stacked slideshow content
+  // Configurable 4-card stacked slideshow content
   slideshow: [
     {
-      id: "welcome",
-      badge: "Welcome",
-      heading: "Learn Beyond Classrooms",
-      description: "Practical skills for your future.",
-      theme: "lavender",
-      icon: "graduation-cap",
-      image: "assets/slideshow/slide-1.webp"
-    },
-    {
-      id: "industry",
-      badge: "Industry Skills",
-      heading: "Skills That Matter",
-      description: "Real-world, industry-ready concepts.",
-      theme: "blue",
-      icon: "briefcase",
-      image: "assets/slideshow/slide-2.webp"
-    },
-    {
-      id: "challenge",
-      badge: "Challenge",
-      heading: "Test Your Knowledge",
-      description: "Engineering & Medical quizzes.",
+      id: "award",
+      badge: "Award Winner",
+      heading: "Global AI Pioneer 2026",
+      description: "MindFulEdu awarded for excellence in purposeful AI education.",
       theme: "white",
-      icon: "brain-circuit",
-      image: "assets/slideshow/slide-3.webp"
+      fullCard: true,
+      image: "assets/slideshow/card-3-clean.png",
+      pillShine: { left: 3.4, top: 7.4, width: 31.8, height: 12.2, tone: "gold" },
+      staggerText: {
+        heading: "Global AI Pioneer 2026",
+        subheading: "MindFulEdu awarded for excellence in purposeful AI education."
+      }
     },
     {
-      id: "achievement",
-      badge: "Achievement",
-      heading: "Earn Your Certificate",
-      description: "Personalised participation certificate.",
-      theme: "ivory",
-      icon: "award",
-      image: "assets/slideshow/slide-4.webp"
+      id: "impact",
+      badge: "Massive Impact",
+      heading: "2,10,000+ Students Empowered",
+      description: "Across all-mode learning programmes nationwide.",
+      theme: "lavender",
+      fullCard: true,
+      image: "assets/slideshow/card-1-v2.png",
+      pillShine: { left: 2.6, top: 6.1, width: 29.0, height: 10.2, tone: "light" }
     },
     {
-      id: "future",
-      badge: "Opportunities",
-      heading: "Your Future Starts Now",
-      description: "Discover upcoming workshops.",
+      id: "journey",
+      badge: "Learning Journey",
+      heading: "MindFulEdu's Learning Journey",
+      description: "Empowering young minds in AI, from 6th grade to college.",
+      theme: "blue",
+      fullCard: true,
+      image: "assets/slideshow/card-2.png",
+      pillShine: { left: 5.0, top: 8.6, width: 34.4, height: 10.4, tone: "light" }
+    },
+    {
+      id: "streams",
+      badge: "For Every Stream",
+      heading: "AI for Every Stream",
+      description: "Whether you're in school, arts, commerce, or tech—no coding background needed.",
       theme: "mint",
-      icon: "sparkles",
-      image: "assets/slideshow/slide-5.webp"
+      fullCard: true,
+      image: "assets/slideshow/card-4.png",
+      pillShine: { left: 5.4, top: 8.8, width: 32.8, height: 10.2, tone: "light" }
     }
   ]
 };
