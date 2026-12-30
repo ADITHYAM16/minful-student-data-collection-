@@ -163,9 +163,10 @@ window.JourneyModule = (function () {
   function renderJourneyFooter() {
     return `
       <footer class="journey-footer">
-        <p class="journey-footer-thanks">Thank you! For more details visit</p>
-        <a class="journey-footer-link" href="https://mindfulai.co.in/" target="_blank" rel="noopener noreferrer">
-          https://mindfulai.co.in/
+        <p class="journey-footer-thanks">Thank you! For more details</p>
+        <a class="journey-footer-btn" href="https://mindfulai.co.in/" target="_blank" rel="noopener noreferrer">
+          <span>Visit mindfulai.co.in</span>
+          <i data-lucide="external-link"></i>
         </a>
       </footer>
     `;

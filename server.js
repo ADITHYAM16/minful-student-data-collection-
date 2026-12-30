@@ -84,8 +84,22 @@ const server = http.createServer(async (req, res) => {
   fs.createReadStream(filePath).pipe(res);
 });
 
-const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
-  console.log(`Student Portal: http://localhost:${PORT}`);
-  console.log(`Admin Portal:   http://localhost:${PORT}/admin.html`);
-});
+const BASE_PORT = Number(process.env.PORT) || 3000;
+
+function startListening(port, retriesLeft = 10) {
+  server.once("error", (err) => {
+    if (err.code === "EADDRINUSE" && retriesLeft > 0) {
+      console.warn(`Port ${port} is already in use. Trying port ${port + 1}...`);
+      startListening(port + 1, retriesLeft - 1);
+      return;
+    }
+    throw err;
+  });
+
+  server.listen(port, () => {
+    console.log(`Student Portal: http://localhost:${port}`);
+    console.log(`Admin Portal:   http://localhost:${port}/admin.html`);
+  });
+}
+
+startListening(BASE_PORT);

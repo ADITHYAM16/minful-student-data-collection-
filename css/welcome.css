@@ -96,18 +96,40 @@
 .welcome-footer p {
   font-size: 0.82rem;
   color: #656474;
-  margin-bottom: 3px;
+  margin-bottom: 8px;
 }
 
-.welcome-footer a {
-  font-size: 0.86rem;
+.footer-visit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1.5px solid #D9CEFA;
+  background: #F0EDFC;
+  color: #6244D4;
+  font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif;
+  font-size: 0.84rem;
   font-weight: 700;
-  color: #7355E8;
+  text-decoration: none;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+.footer-visit-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.footer-visit-btn:hover {
+  background: #E8E2FF;
+  border-color: #7355E8;
   text-decoration: none;
 }
 
-.welcome-footer a:hover {
-  text-decoration: underline;
+.footer-visit-btn:active {
+  transform: scale(0.97);
 }
 
 .welcome-proceed-btn {

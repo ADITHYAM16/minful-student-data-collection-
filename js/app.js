@@ -238,8 +238,11 @@
           </div>
         </div>
         <footer class="welcome-footer">
-          <p>Thank you! For more details visit</p>
-          <a href="https://mindfulai.co.in/" target="_blank" rel="noopener noreferrer">https://mindfulai.co.in/</a>
+          <p>Thank you! For more details</p>
+          <a class="footer-visit-btn" href="https://mindfulai.co.in/" target="_blank" rel="noopener noreferrer">
+            <span>Visit mindfulai.co.in</span>
+            <i data-lucide="external-link"></i>
+          </a>
         </footer>
       </div>
     `;
